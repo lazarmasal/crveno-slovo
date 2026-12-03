@@ -1,4 +1,4 @@
-# Crveno slovo za Android
+# Vardištanski kalendar za Android
 
 Android verzija aplikacije: ista stranica kao PWA, upakovana u WebView, radi bez interneta.
 

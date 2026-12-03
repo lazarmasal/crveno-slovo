@@ -13,15 +13,17 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
+      - name: Ubaci najnoviju verziju sajta u aplikaciju
+        run: cp -r web/. app/src/main/assets/www/
       - run: gradle assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk crveno-slovo.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk vardistanski-kalendar.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: crveno-slovo-apk
-          path: crveno-slovo.apk
+          name: vardistanski-kalendar-apk
+          path: vardistanski-kalendar.apk
       - name: Objavi APK kao izdanje
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" crveno-slovo.apk --title "Crveno slovo $TAG" --notes "APK za Android. Preuzmi crveno-slovo.apk i instaliraj na telefonu."
+          gh release create "$TAG" vardistanski-kalendar.apk --title "Vardištanski kalendar $TAG" --notes "APK za Android. Preuzmi vardistanski-kalendar.apk i instaliraj na telefonu."

@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Pravoslavni kalendar: praznici, postovi, slave, posni recepti i dedine šale.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vardištanski">
+<title>Vardištanski kalendar</title>
+<meta name="theme-color" content="#b3121f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm, for the family table
+   IDEA the tear-off wall church calendar (otcepni kalendar) with red letters for feasts
+   PICTURE today's calendar sheet drawn large; a year-of-fasting grid; grandpa drawn in a šajkača
+   COLOUR white paper, near-black ink, cinnabar red for feasts, icon gold, fast colours as a legend
+   TYPE Cormorant Garamond (church-book display) + Source Sans 3
+   LAYOUT phone: header, picture, content, bottom tabs; laptop: sheet left, details right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110e);--paper:light-dark(#fffdf8,#201a16);--ink:light-dark(#1d1612,#f3ece3);--mute:light-dark(#6b5f55,#b9ab9c);--line:light-dark(#e8ded2,#3a302a);--red:light-dark(#b3121f,#ff6f6f);--redbg:light-dark(#b3121f,#8e1520);--gold:light-dark(#9a6b12,#e3b75c);--soft:light-dark(#faf3ea,#271f1a);--voda:light-dark(#2160a8,#6fa8ee);--ulje:light-dark(#5d8a1c,#9ccc5a);--riba:light-dark(#0b8a8c,#4fd0cf);--sir:light-dark(#c08a00,#f0c040);--strogo:light-dark(#5a2d82,#b48ae6);--mrsno:light-dark(#d9cfc4,#4a4038)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.disp{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;letter-spacing:-.01em;line-height:1.08;margin:0}
+h2{font-size:clamp(28px,5vw,40px)}
+h3{font-size:24px}
+p{margin:.4em 0}
+button{font:inherit;color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--redbg);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:14px}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:700}
+@media(max-width:480px){.brand{font-size:23px}.brand svg{width:20px;height:24px}#hdate{display:none}}
+.brand small{font:600 14px "Source Sans 3",sans-serif;opacity:.85}
+section.view{padding-block:22px 32px}
+.muted{color:var(--mute)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:4px 12px 4px 8px;font-weight:600;font-size:14px;background:var(--soft);white-space:nowrap}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--c)}
+.l-voda{--c:var(--voda)}.l-ulje{--c:var(--ulje)}.l-riba{--c:var(--riba)}.l-sir{--c:var(--sir)}.l-strogo{--c:var(--strogo)}.l-mrsno{--c:var(--mrsno)}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--red)}
+a.btn{color:var(--ink)}
+.btn.pri{background:var(--redbg);color:#fff;border-color:transparent}
+.btn:focus-visible,.cell:focus-visible,nav.tabs a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* today */
+.today{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.today{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.sheet{position:sticky;top:16px}}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px 6px 16px 16px;box-shadow:0 2px 0 var(--line),0 5px 0 -1px var(--paper),0 6px 0 -1px var(--line);overflow:hidden;text-align:center}
+.sheet .head{background:var(--redbg);color:#fff;padding:22px 16px 12px;position:relative;display:flex;justify-content:space-between;font-weight:600;text-transform:capitalize}
+.sheet .head::before{content:"";position:absolute;left:0;right:0;top:6px;height:10px;background:radial-gradient(circle,var(--bg) 3.5px,transparent 4px) 0 0/22px 10px repeat-x}
+.sheet .num{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:clamp(120px,30vw,176px);line-height:.9;margin-top:18px;letter-spacing:-.04em}
+.sheet .num.red{color:var(--red)}
+.sheet .mon{font-family:"Cormorant Garamond",serif;font-size:32px;font-weight:700;text-transform:capitalize}
+.sheet .old{color:var(--mute);font-size:15px}
+.sheet .feast{border-top:1px dashed var(--line);margin:16px 18px 0;padding:14px 0 4px}
+.sheet .feast b{display:block;font-family:"Cormorant Garamond",serif;font-size:28px;line-height:1.1}
+.sheet .feast b.red{color:var(--red)}
+.sheet .fastbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px 20px;flex-wrap:wrap}
+.orn{display:block;margin:4px auto 0;color:var(--gold)}
+.side{display:grid;gap:16px}
+.count{display:flex;align-items:baseline;gap:14px}
+.count .big{font-family:"Cormorant Garamond",serif;font-size:64px;font-weight:700;line-height:.9;color:var(--red);font-variant-numeric:tabular-nums}
+.ulist{list-style:none;margin:8px 0 0;padding:0}
+.ulist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+.ulist .d{font-weight:700;white-space:nowrap;color:var(--red);min-width:4.2em}
+.ulist .d.k{color:var(--ink)}
+.ulist .w{color:var(--mute);font-size:14px;white-space:nowrap}
+.say{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start}
+.say blockquote{margin:0;font-size:17px;font-style:italic}
+/* calendar */
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.calhead h2{text-transform:capitalize}
+.nav2{display:flex;gap:8px}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;display:grid;place-items:center}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{text-align:center;font-size:13px;font-weight:600;color:var(--mute);padding-bottom:4px}
+.dow.s{color:var(--red)}
+.cell{position:relative;aspect-ratio:1/1.05;border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;padding:5px 6px 9px;text-align:left;overflow:hidden}
+.cell .n{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.cell.red .n{color:var(--red)}
+.cell.big{background:color-mix(in srgb,var(--red) 9%,var(--paper))}
+.cell .t{display:none;font-size:13px;line-height:1.15;color:var(--mute);margin-top:2px;overflow:hidden;max-height:2.3em}
+.cell.red .t{color:var(--red)}
+.cell .f{position:absolute;left:5px;right:5px;bottom:4px;height:5px;border-radius:3px;background:var(--c)}
+.cell.out{visibility:hidden}
+.cell.now{outline:2px solid var(--gold);outline-offset:-2px}
+.cell.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@media(min-width:720px){.cell .t{display:block}.cell{aspect-ratio:1.25/1}}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.calgrid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.calgrid{grid-template-columns:minmax(0,7fr) minmax(0,4fr);align-items:start}.calgrid .detail{position:sticky;top:12px}}
+.fe{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.fe b{font-family:"Cormorant Garamond",serif;font-size:24px;display:block;line-height:1.1}
+.fe b.red{color:var(--red)}
+.fe .sub{color:var(--mute);font-size:15px}
+/* year of fasting */
+.yr{display:grid;grid-template-columns:repeat(53,minmax(0,1fr));gap:2px;margin-top:14px}
+.yr .c{aspect-ratio:1;border-radius:2px;background:var(--c);cursor:pointer;border:0;padding:0}
+.yr .c.red{box-shadow:inset 0 0 0 1.5px var(--red)}
+.yr .c.now{outline:2px solid var(--ink);outline-offset:0}
+.yr .m{font-size:13px;color:var(--mute);grid-row:1;white-space:nowrap}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:16px}
+.tally div{border-left:4px solid var(--c);padding-left:10px}
+.tally b{font-size:28px;font-family:"Cormorant Garamond",serif;display:block;line-height:1;font-variant-numeric:tabular-nums}
+.fasts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:16px}
+.fasts .panel h3{font-size:22px}
+.fasts .when{font-weight:700;color:var(--red)}
+.cols2{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.cols2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lvl{list-style:none;padding:0;margin:10px 0 0}
+.lvl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.filters button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rec{border:1px solid var(--line);border-radius:14px;background:var(--paper);margin-bottom:10px}
+.rec summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.rec summary::-webkit-details-marker{display:none}
+.rec summary b{font-family:"Cormorant Garamond",serif;font-size:23px;line-height:1.1}
+.rec summary span.muted{font-size:14px;display:block}
+.rec .body{padding:0 16px 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){.rec .body{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+.rec ul,.rec ol{margin:6px 0 0;padding-left:20px}
+.rec .tip{grid-column:1/-1;background:var(--soft);border-radius:10px;padding:10px 14px;font-style:italic}
+/* slava */
+.my{background:var(--redbg);color:#fff;border-radius:16px;padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){.my{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center}}
+.my select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:0;width:100%;min-height:44px;color:#1d1612;background:#fff}
+.my .big{font-family:"Cormorant Garamond",serif;font-size:clamp(40px,8vw,60px);font-weight:700;line-height:1}
+.my .chip{background:#fff;color:#1d1612}
+.need{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:14px}
+.need .panel b{font-family:"Cormorant Garamond",serif;font-size:22px;display:block}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0 0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:8px 0}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--red);display:grid;place-items:center;font-weight:700}
+.sl{list-style:none;padding:0;margin:10px 0 0;columns:1}
+@media(min-width:720px){.sl{columns:2;column-gap:28px}}
+.sl li{break-inside:avoid;display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+.sl .d{font-weight:700;color:var(--red);white-space:nowrap}
+.sl .x{font-size:14px;color:var(--mute)}
+/* deda */
+.deda{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.deda{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center}}
+.gp{background:var(--soft);border-radius:20px;height:clamp(220px,32vh,360px);width:100%;display:grid;place-items:end center;overflow:hidden}
+.gp svg{display:block}
+.gp{place-items:end center;padding:8px 8px 0}
+.jump{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;cursor:pointer;white-space:nowrap}
+.jump button:hover{border-color:var(--red);color:var(--red)}
+#jod.pop{animation:pop .35s ease-out}
+.bubble{margin:0;position:relative;background:var(--paper);border:2px solid var(--ink);border-radius:22px;padding:22px 24px;font-size:clamp(19px,2.6vw,23px);line-height:1.45;min-height:180px}
+.bubble::after{content:"";position:absolute;left:40px;top:-14px;width:24px;height:24px;background:var(--paper);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
+@media(min-width:820px){.bubble::after{left:-14px;top:50px;transform:rotate(-45deg)}}
+.bubble .who{display:block;font-size:15px;color:var(--mute);margin-top:12px;font-style:normal}
+.jrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+@media(prefers-reduced-motion:no-preference){.bubble.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}}
+/* brojač posta */
+.fc .top2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fc .dayn{font-family:"Cormorant Garamond",serif;font-size:56px;font-weight:700;line-height:.9;color:var(--red);font-variant-numeric:tabular-nums}
+.fc .of{font-size:17px;color:var(--mute)}
+.segs{display:flex;gap:2px;margin:14px 0 8px;height:22px}
+.segs i{flex:1;border-radius:2px;background:var(--c);opacity:.28}
+.segs i.p{opacity:1}
+.segs i.t{opacity:1;outline:2px solid var(--ink);outline-offset:1px}
+.fc .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.fc .left{font-size:18px;margin-top:10px}
+.fc .left b{color:var(--red)}
+/* molitve */
+.mol{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.mol{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}.mol .reader{position:sticky;top:12px}}
+.mlist{list-style:none;padding:0;margin:0}
+.mlist button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 4px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;min-height:48px}
+.mlist button b{font-family:"Cormorant Garamond",serif;font-size:22px;line-height:1.1}
+.mlist button span{font-size:14px;color:var(--mute)}
+.mlist button[aria-current=true] b{color:var(--red)}
+.reader{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px clamp(18px,4vw,34px) 26px}
+.reader h3{font-size:clamp(28px,4.5vw,38px);color:var(--red)}
+.reader .when2{color:var(--mute);font-size:15px;margin-top:4px}
+.reader .txt{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:calc(22px*var(--fz,1));line-height:1.5;margin-top:16px;white-space:pre-line}
+.reader .txt.say2{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:calc(18px*var(--fz,1))}
+.reader .txt.say2::first-letter{all:unset}
+.reader .txt.say2 b{color:var(--red)}
+.reader .txt.say2 q{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:1.22em;quotes:'„' '“'}
+.reader .txt::first-letter{color:var(--red);font-size:2.3em;float:left;line-height:.9;padding-right:6px}
+.reader .zz{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.reader .zz button{width:44px;height:44px}
+.troparbox{margin-top:12px;text-align:left;background:var(--soft);border-radius:10px;padding:12px 14px}
+.troparbox b{font-size:14px;color:var(--red);display:block}
+.troparbox p{font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600;line-height:1.4;margin:4px 0 0}
+/* planer */
+.plan{margin-top:30px;border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:clamp(16px,3vw,26px)}
+.plan .ctl{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-top:12px}
+@media(min-width:760px){.plan .ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.plan label.lb{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.gnum{display:flex;align-items:center;gap:12px}
+.gnum input[type=range]{flex:1;accent-color:var(--red);height:44px}
+.gnum output{font-family:"Cormorant Garamond",serif;font-size:40px;font-weight:700;color:var(--red);min-width:2.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.seg2{display:flex;gap:6px;flex-wrap:wrap}
+.seg2 button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;cursor:pointer}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pgrid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-top:22px}
+@media(min-width:900px){.pgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pgrid h3{font-size:26px;margin-bottom:6px}
+.menu{list-style:none;padding:0;margin:0}
+.menu li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.menu li span{color:var(--mute);font-size:14px}
+.menu a{color:var(--red);font-weight:600}
+.ck{list-style:none;padding:0;margin:0}
+.ck li{border-top:1px solid var(--line)}
+.ck label{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--red);margin:0;align-self:center}
+.ck input:checked+span{text-decoration:line-through;color:var(--mute)}
+.ck .q{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ck .grp{font-weight:700;color:var(--red);padding:12px 0 2px;border:0;font-size:14px}
+.day{margin-top:10px}
+.day .dh{display:flex;justify-content:space-between;gap:10px;font-weight:700;border-bottom:2px solid var(--red);padding-bottom:4px;margin-top:14px}
+.day .dh span{color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
+.prog{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--red);width:0}
+/* baba i deda */
+.ded{background:var(--soft);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:24px}
+.ded .cnd{width:30px;height:46px}
+.ded b{font-family:"Cormorant Garamond",serif;font-size:24px;line-height:1.1;display:block}
+.ded span{color:var(--mute);font-size:15px}
+.mem{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-bottom:28px}
+@media(min-width:820px){.mem{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center}}
+.mem h2{font-size:clamp(32px,5.5vw,48px)}
+.mem .names{font-family:"Cormorant Garamond",serif;font-size:clamp(24px,4vw,30px);font-weight:700;color:var(--red);margin-top:6px}
+.kraj{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-top:34px}
+@media(min-width:820px){.kraj{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.river{border-radius:16px;overflow:hidden;background:var(--soft)}
+.river svg{display:block;width:100%;height:auto}
+.tree{display:grid;justify-items:center;gap:0;margin-top:14px}
+.tree .cpl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tree .p{background:var(--paper);border:1.5px solid var(--red);border-radius:12px;padding:10px 16px;text-align:center;min-width:9em}
+.tree .p b{font-family:"Cormorant Garamond",serif;font-size:22px;display:block;line-height:1.1}
+.tree .p span{font-size:14px;color:var(--mute)}
+.tree .ln{width:2px;height:22px;background:var(--line)}
+.tree .p.root{background:var(--redbg);border-color:var(--redbg);color:#fff}
+.tree .p.root span{color:#fff;opacity:.85}
+.branches{display:grid;gap:16px;width:100%;grid-template-columns:minmax(0,1fr);border-top:2px solid var(--line);padding-top:16px}
+@media(min-width:760px){.branches{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.br{display:grid;justify-items:center;gap:0;background:var(--soft);border-radius:14px;padding:14px 10px}
+.br .cpl .p{min-width:0;flex:1 1 8em}
+.br .kids{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.br .kid{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;white-space:nowrap}
+.br .kid.me{border-color:var(--red);color:var(--red)}
+.tree .p.next{border-style:dashed;border-color:var(--line);color:var(--mute)}
+/* zitije */
+.zit{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;text-align:left;margin:14px 18px 0;padding-top:14px;border-top:1px dashed var(--line)}
+.zit svg{width:96px;height:120px;border-radius:6px;box-shadow:0 1px 0 var(--line)}
+.zit b{font-family:"Cormorant Garamond",serif;font-size:21px;line-height:1.1;display:block}
+.zit p{margin:6px 0 0;font-size:15px}
+.detail .zit{margin:14px 0 0}
+/* podsetnici, rodbina, pomeni */
+.rlist{list-style:none;padding:0;margin:8px 0 0}
+.rlist li{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline}
+.rlist .d{font-weight:700;color:var(--red);white-space:nowrap}
+.rlist .x{font-size:14px;color:var(--mute);white-space:nowrap}
+.rlist button.del{border:0;background:none;color:var(--mute);cursor:pointer;font-size:20px;width:36px;height:36px}
+.addrow{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin-top:12px}
+@media(min-width:640px){.addrow{grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto}}
+.addrow input,.addrow select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick button{border:1px dashed var(--line);background:none;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px;min-height:32px}
+.today-sl{background:color-mix(in srgb,var(--red) 10%,var(--paper));border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:600}
+.pom{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-top:34px}
+@media(min-width:820px){.pom{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.pk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.pk b{font-family:"Cormorant Garamond",serif;font-size:22px}
+.pk input[type=date]{font:inherit;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px}
+.pk .pd{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.cedulja{background:#fffdf6;color:#1d1612;border:1px solid #e3d6bf;border-radius:10px;padding:16px 18px;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;line-height:1.4;margin-top:10px}
+.cedulja .cr{text-align:center;color:#b3121f;font-size:26px;line-height:1}
+/* pravilo, brojanica */
+.prav{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-bottom:30px}
+@media(min-width:860px){.prav{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch}}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.week div{text-align:center;font-size:13px;color:var(--mute)}
+.week i{display:block;height:28px;border-radius:6px;background:var(--soft);margin-top:4px}
+.week i.h{background:color-mix(in srgb,var(--red) 45%,var(--soft))}
+.week i.f{background:var(--red)}
+.streak{font-family:"Cormorant Garamond",serif;font-size:44px;font-weight:700;color:var(--red);line-height:1}
+.bro{display:grid;justify-items:center;gap:10px;text-align:center}
+.bro button.bead{width:180px;height:180px;border-radius:50%;border:0;background:none;cursor:pointer;position:relative;padding:0;touch-action:manipulation}
+.bro button.bead svg{position:absolute;inset:0;width:100%;height:100%}
+.bro .cnt{position:relative;font-family:"Cormorant Garamond",serif;font-size:58px;font-weight:700;line-height:1}
+.bro .cnt small{display:block;font:600 14px "Source Sans 3",sans-serif;color:var(--mute)}
+.bro button.bead:active{transform:scale(.97)}
+.speak{display:inline-flex;align-items:center;gap:8px}
+.cit{margin:12px 18px 0;text-align:left;font-size:15px;border-left:3px solid var(--gold);padding:4px 0 4px 12px}
+.detail .cit{margin:12px 0 0}
+.cit b{color:var(--gold)}
+/* stampa */
+#print{display:none}
+@media print{body{padding:0;background:#fff;color:#000}header.top,main,nav.tabs{display:none!important}#print{display:block}
+#print h1{font-size:34px;color:#b3121f;margin:0 0 6px}
+.pmon{break-inside:avoid;margin-bottom:10px}
+.pgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}
+.pmon h4{font:700 16px "Cormorant Garamond",serif;margin:0 0 2px;text-transform:capitalize;color:#b3121f}
+.pmon table{border-collapse:collapse;width:100%;font-size:10px}
+.pmon td,.pmon th{text-align:center;padding:1px 0;width:14.28%}
+.pmon td.r{color:#b3121f;font-weight:700}
+.pmon td.v{background:#dfe9f5}.pmon td.u{background:#e7f0d8}.pmon td.b{background:#d7efee}.pmon td.s{background:#efe2c2}
+.pmon ul{list-style:none;padding:0;margin:3px 0 0;font-size:9px;line-height:1.25}
+.pmon ul b{color:#b3121f}
+@page{size:A4;margin:12mm}}
+.crk{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:14px}
+.crk .panel b{font-family:"Cormorant Garamond",serif;font-size:22px;display:block;line-height:1.1}
+.crk .panel .w{color:var(--red);font-weight:600;font-size:14px}
+.crk .panel a{color:var(--red);font-weight:600;font-size:15px}
+/* tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+nav.tabs a{text-align:center;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:13px;letter-spacing:-.01em;font-weight:600;padding:4px 0;border-radius:10px;min-height:52px;justify-content:center}
+nav.tabs a[aria-current=page]{color:var(--red)}
+nav.tabs svg{width:24px;height:24px}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+
+body{-webkit-tap-highlight-color:transparent}
+#install{display:none}
+#install.show{display:inline-flex}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M11 1h4v6h9v4h-9v3l6-2v3l-6 2v12h-4V17l-6 2v-3l6-2v-3H2V7h9z" fill="#fff"/></svg>Vardištanski kalendar</div>
+  <button id="install" class="btn" style="background:#fff;color:#b3121f;min-height:36px;padding:6px 14px">Instaliraj</button><span id="hdate" style="font-weight:600;font-size:14px;opacity:.9"></span>
+</div></header>
+
+<main>
+<section class="view wrap" id="v-danas">
+  <div class="today">
+    <div class="sheet" id="sheet"></div>
+    <div class="side">
+      <div class="panel fc" id="fcount"></div>
+      <div class="panel" id="next"></div>
+      <div class="panel" id="rem"></div>
+      <div class="panel" id="todayRec"></div>
+      <div class="panel"><div class="say"><div id="miniDeda"></div><div><h3 style="font-size:22px" id="jodWho">Deda kaže</h3><blockquote id="jod"></blockquote><button class="btn" id="jmore" style="margin-top:10px">Ispričaj još jednu</button></div></div></div>
+    </div>
+  </div>
+  <div class="ded"><svg class="cnd" viewBox="0 0 30 46" aria-hidden="true"><path d="M15 2c4 6 4 10 0 13-4-3-4-7 0-13z" fill="var(--gold)"/><rect x="9" y="17" width="12" height="27" rx="2" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/></svg><span><b>U spomen na babu Jelicu i deda Ivana Masal</b><span>Zbog njih je ova aplikacija nastala. Bog da im dušu prosti.</span></span></div>
+</section>
+
+<section class="view wrap" id="v-kalendar" hidden>
+  <div class="calgrid">
+    <div>
+      <div class="calhead"><h2 id="mtitle"></h2><div class="nav2"><button class="icon" id="prev" aria-label="Prethodni mesec">‹</button><button class="icon" id="tod" aria-label="Danas" style="width:auto;padding:0 14px;border-radius:999px;font-weight:600">Danas</button><button class="icon" id="nxt" aria-label="Sledeći mesec">›</button></div></div>
+      <div class="grid7" id="cal"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="panel detail" id="detail"></div>
+  </div>
+  <div class="panel" style="margin-top:24px"><h3 style="font-size:24px">Ponesi kalendar</h3><p class="muted" style="margin:4px 0 10px">Ubaci praznike, postove, slave i pomene u kalendar telefona (Google ili Apple), ili odštampaj godinu na jednom listu.</p>
+    <div class="jrow" style="margin-top:0"><div class="seg2" id="icsy"></div><button class="btn pri" id="icsbtn">Dodaj u kalendar telefona</button><button class="btn" id="prbtn">Štampaj godinu</button></div><p class="muted" id="icsmsg" style="font-size:14px"></p></div>
+  <div style="margin-top:28px"><h2 id="ytitle" style="font-size:30px"></h2><ul class="sl" id="ylist"></ul></div>
+</section>
+
+<section class="view wrap" id="v-slave" hidden>
+  <nav class="jump" aria-label="Delovi"><button data-go="j-my">Moja slava</button><button data-go="planer">Planer</button><button data-go="rodbina">Rodbina</button><button data-go="j-obi">Običaji</button><button data-go="j-sl">Sve slave</button></nav>
+  <div class="my" id="j-my">
+    <div><h2 style="font-size:clamp(30px,5vw,42px)">Moja slava</h2><p style="opacity:.9">Izaberi svoju krsnu slavu i aplikacija pamti kad je, koliko je još ostalo i da li je ove godine posna.</p><label for="myslava" style="font-weight:600;font-size:14px">Slava</label><select id="myslava"></select></div>
+    <div id="myinfo"></div>
+  </div>
+  <div class="plan" id="planer">
+    <h2>Planer slave</h2>
+    <p class="muted" style="max-width:64ch">Izaberi slavu gore i broj gostiju. Planer sam zna da li je slava ove godine posna ili mrsna i pravi meni, spisak za kupovinu i plan po danima. Kvačice se pamte na ovom telefonu.</p>
+    <div class="ctl">
+      <div><label class="lb" for="gst">Broj gostiju, sa ukućanima</label><div class="gnum"><input type="range" id="gst" min="4" max="60" step="1" value="20"><output id="gsto">20</output></div><div class="seg2" id="gpre"></div></div>
+      <div><label class="lb">Trpeza</label><div class="seg2" id="pmode"></div><p class="muted" id="pinfo" style="font-size:15px;margin-top:8px"></p></div>
+    </div>
+    <div class="pgrid">
+      <div><h3>Meni</h3><ul class="menu" id="pmenu"></ul>
+        <h3 style="margin-top:22px">Za slavu ne zaboravi</h3><div class="prog"><i id="pr-stvari"></i></div><ul class="ck" id="pstvari"></ul></div>
+      <div><h3>Spisak za kupovinu</h3><div class="prog"><i id="pr-kupovina"></i></div><ul class="ck" id="pkup"></ul>
+        <p class="note">Količine su okvirne, sa malo viška, kako se kod nas i sprema. Hleb, piće i kolače prilagodi svojim gostima.</p></div>
+    </div>
+    <h3 style="margin-top:26px;font-size:26px">Plan po danima</h3><div class="prog"><i id="pr-plan"></i></div><div class="cols2" id="pplan"></div>
+  </div>
+
+  <div class="plan" id="rodbina">
+    <h2>Slave rodbine i prijatelja</h2>
+    <p class="muted" style="max-width:64ch">Upiši koga i koju slavu slavi. Na stranici Danas videćeš ko slavi danas i ko uskoro, a uključeni podsetnik javlja dan ranije, da stigneš da čestitaš.</p>
+    <form class="addrow" id="rform"><input id="rname" placeholder="Ime, npr. stric Mirko" autocomplete="off" required><select id="rsl"></select><button class="btn pri" type="submit">Dodaj</button></form>
+    <div class="quick" id="rquick"></div>
+    <ul class="rlist" id="rlist"></ul>
+  </div>
+
+  <div class="cols2" style="margin-top:28px" id="j-obi">
+    <div>
+      <h2>Šta je slava</h2>
+      <p>Krsna slava je dan svetitelja zaštitnika porodice. Prenosi se s oca na sina, a ćerka posle udaje slavi slavu muževljeve kuće. Običaj je samo srpski i od 2014. godine je upisan na UNESCO listu nematerijalnog kulturnog nasleđa.</p>
+      <p>Slava traje obično dan ili dva: na sam dan dolaze najbliži i zvanice, a sutradan je <b>preslava</b>. Ako slava padne u posni dan (sreda, petak ili u postu), slavi se posno, a na trpezi je riba i posna jela.</p>
+      <h3 style="margin-top:18px">Kako se seče kolač</h3><p><a href="#molitve" data-mol="kolac" style="color:var(--red);font-weight:600">Šta se kaže pri lomljenju kolača</a> · <a href="#molitve" data-mol="slava-gost" style="color:var(--red);font-weight:600">čestitke gostiju</a> · <a href="#molitve" data-mol="zdravica" style="color:var(--red);font-weight:600">zdravica</a></p>
+      <ol class="steps">
+        <li><span>Sveštenik osveštava vodicu i čita molitvu za ukućane, a domaćin pali slavsku sveću.</span></li>
+        <li><span>Kolač se sa donje strane zaseče unakrst i prelije vinom.</span></li>
+        <li><span>Domaćin i sveštenik (ili najstariji ukućani) okreću kolač u krug, uz pesmu „Slava Tebi, Hriste Bože“.</span></li>
+        <li><span>Kolač se prelomi na četiri dela, ljubi se i podiže uz reči „Hristos posredi nas“.</span></li>
+        <li><span>Jedna četvrtina ostaje u crkvi ili kod sveštenika, a ostatak se deli gostima.</span></li>
+      </ol>
+    </div>
+    <div>
+      <h2>Šta se sprema</h2>
+      <div class="need">
+        <div class="panel"><b>Slavski kolač</b>Mesi se od brašna, vode i kvasca, ukrašava testom (krst, pečat sa slovima IS HS NI KA, grožđe, klasje).</div>
+        <div class="panel"><b>Žito (koljivo)</b>Kuvana pšenica sa mlevenim orasima i šećerom. Sprema se za pokoj duša predaka, a ne za zdravlje.</div>
+        <div class="panel"><b>Slavska sveća</b>Voštana sveća koja gori ceo dan dok traje slava.</div>
+        <div class="panel"><b>Crno vino</b>Za prelivanje kolača i žita i za zdravicu.</div>
+        <div class="panel"><b>Ikona sveca</b>Kućna ikona svetitelja kog porodica slavi, obično na istočnom zidu.</div>
+        <div class="panel"><b>Spisak imena</b>Imena živih ukućana za čitanje u molitvi, i imena preminulih za žito.</div>
+      </div>
+    </div>
+  </div>
+  <h2 style="margin-top:30px" id="j-sl">Najčešće slave</h2>
+  <ul class="sl" id="slist"></ul>
+</section>
+
+<section class="view wrap" id="v-post" hidden>
+  <nav class="jump" aria-label="Delovi"><button data-go="ptitle">Godina posta</button><button data-go="fasts">Postovi</button><button data-go="lvls">Pravila</button><button data-go="rfil">Recepti</button></nav>
+  <h2 id="ptitle"></h2>
+  <p class="muted" style="max-width:62ch">Svaki kvadratić je jedan dan u godini, kolone su sedmice. Dodirni dan da ga otvoriš u kalendaru.</p>
+  <div class="yr" id="yr"></div>
+  <div class="tally" id="tally"></div>
+  <div class="fasts" id="fasts"></div>
+  <div class="cols2" style="margin-top:30px">
+    <div>
+      <h2>Stepeni posta</h2>
+      <ul class="lvl" id="lvls"></ul>
+      <p style="margin-top:14px"><a href="#molitve" data-mol="jefrem" class="btn" style="display:inline-flex;align-items:center;text-decoration:none">Molitva Sv. Jefrema Sirina za post</a></p>
+      <p class="note">Pravila su ovde pojednostavljena po uobičajenoj praksi SPC. Za bolesne, trudnice, decu i putnike post se ublažava, a za lično pravilo najbolje je pitati svog sveštenika.</p>
+    </div>
+    <div>
+      <h2>Posni recepti</h2>
+      <div class="filters" id="rfil"></div>
+      <div id="recs"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view wrap" id="v-molitve" hidden>
+  <nav class="jump" aria-label="Delovi"><button data-go="j-prav">Pravilo</button><button data-go="j-mol">Molitve</button><button data-go="j-mol" data-mk="obicaj">Šta se kaže</button><button data-go="j-pom">Pomeni</button><button data-go="j-crk">Crkve</button></nav>
+  <div class="prav" id="j-prav">
+    <div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap"><div><h2 style="font-size:32px">Molitveno pravilo</h2><p class="muted" style="margin:4px 0 0">Malo, ali svaki dan. Štikliraj kad se pomoliš.</p></div><div style="text-align:right"><div class="streak" id="strk">0</div><span class="muted" style="font-size:14px">dana zaredom</span></div></div>
+      <ul class="ck" id="prl" style="margin-top:10px"></ul>
+      <div class="week" id="pweek"></div>
+    </div>
+    <div class="panel bro"><h2 style="font-size:32px">Brojanica</h2><p class="muted" style="margin:0;font-size:15px">Dodirni krug na svaku Isusovu molitvu.</p>
+      <button class="bead" id="bead" aria-label="Sledeća molitva"><svg viewBox="0 0 180 180" id="beadsvg"></svg><span class="cnt" id="bcnt">0<small>od 33</small></span></button>
+      <div class="seg2" id="btg"></div><button class="btn" id="breset">Ispočetka</button></div>
+  </div>
+  <div class="mol" id="j-mol">
+    <div>
+      <h2>Molitve i običaji</h2>
+      <p class="muted">Molitve za svaki dan, za trpezu, post i praznike, i podsetnik šta se kaže u običajima: položajnik, badnjak, slava, kolač. Tekstovi su u uobičajenom srpskom prevodu, a u molitvenicima se mogu malo razlikovati.</p>
+      <div class="filters" id="mfil"></div>
+      <ul class="mlist" id="mlist"></ul>
+    </div>
+    <div class="reader" id="reader"></div>
+  </div>
+
+  <div class="pom" id="j-pom">
+    <div>
+      <h2>Pomeni i zadušnice</h2>
+      <p class="muted">Upiši datum upokojenja i aplikacija računa četrdesetnicu, polugodišnji i godišnji pomen, i podseća na njih i na zadušnice.</p>
+      <div id="pokl"></div>
+      <form class="addrow" id="pform" style="grid-template-columns:minmax(0,1fr) auto"><input id="pname" placeholder="Dodaj ime pokojnog" autocomplete="off" required><button class="btn" type="submit">Dodaj</button></form>
+    </div>
+    <div>
+      <h3 style="font-size:26px">Sledeće zadušnice</h3>
+      <ul class="rlist" id="zadl"></ul>
+      <h3 style="font-size:26px;margin-top:20px">Ceduljica za pomen</h3>
+      <p class="muted" style="font-size:15px">Imena se pišu na ceduljicu i daju svešteniku u crkvi ili nose na groblje.</p>
+      <div class="cedulja" id="ced"></div>
+      <div class="jrow"><button class="btn" id="cedcopy">Kopiraj imena</button><span class="muted" id="cedmsg"></span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:34px" id="j-crk">
+    <h2>Crkve i manastiri</h2>
+    <p style="margin:2px 0 0;font-weight:600">U Podrinju i oko Užica</p>
+    <p class="muted" style="max-width:64ch">Liturgija se po pravilu služi nedeljom i za praznike ujutru. Tačno vreme službi proveri u parohiji ili na sajtu eparhije, jer se menja.</p>
+    <div class="crk" id="crk"></div>
+  </div>
+
+</section>
+
+
+</main>
+
+<div id="print"></div>
+<nav class="tabs" id="tabs">
+  <a href="#danas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M4 9h16M8 2v4M16 2v4"/><text x="12" y="18.5" font-size="8" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">1</text></svg>Danas</a>
+  <a href="#kalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg>Kalendar</a>
+  <a href="#slave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c2 3 2 5 0 6-2-1-2-3 0-6z"/><rect x="9" y="10" width="6" height="11" rx="1"/><path d="M6 21h12"/></svg>Slava</a>
+  <a href="#post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>Post</a>
+  <a href="#molitve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M7 7h10M8 16l8-2.5"/></svg>Vera</a>
+</nav>
+
+<script>
+{
+const MN=['januar','februar','mart','april','maj','jun','jul','avgust','septembar','oktobar','novembar','decembar'];
+const MG=['januara','februara','marta','aprila','maja','juna','jula','avgusta','septembra','oktobra','novembra','decembra'];
+const MS=['jan','feb','mar','apr','maj','jun','jul','avg','sep','okt','nov','dec'];
+const DN=['nedelja','ponedeljak','utorak','sreda','četvrtak','petak','subota'];
+const D=(y,m,d)=>new Date(y,m,d,12);
+const add=(t,n)=>D(t.getFullYear(),t.getMonth(),t.getDate()+n);
+const key=t=>t.getFullYear()+'-'+t.getMonth()+'-'+t.getDate();
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nw=new Date();const TODAY=D(nw.getFullYear(),nw.getMonth(),nw.getDate());
+const fmt=t=>t.getDate()+'. '+MG[t.getMonth()];
+const old=t=>{const j=add(t,-13);return j.getDate()+'. '+MG[j.getMonth()]};
+const dani=n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'dan':'dana')};
+
+/* Pravoslavni Vaskrs: julijanski računar + 13 dana (važi 1900–2099) */
+function easter(y){const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,m=Math.floor((d+e+114)/31),day=(d+e+114)%31+1;return add(D(y,m-1,day),13)}
+
+const FIX=[
+[1,2,'Sv. Ignjatije Bogonosac','Ignjatijevdan',1,'Dan kada se po narodnom verovanju prvi put dočekuje položajnik pred Božić.'],
+[1,6,'Badnji dan','Uoči Božića',2,'Ujutru se seče badnjak, mladi hrast, a uveče se unosi u kuću i loži, uz slamu prostrtu po podu. Večera je posna: pasulj, riba, orasi, med i suvo voće.'],
+[1,7,'Božić','Rođenje Hristovo',3,'Najradosniji zimski praznik. Pozdravlja se sa „Hristos se rodi“, a odgovara „Vaistinu se rodi“. Lomi se česnica sa sakrivenim novčićem, a prvi gost u kući je položajnik. Slavi se tri dana.'],
+[1,8,'Sabor Presvete Bogorodice','Drugi dan Božića',2,'Drugi dan Božića, posvećen Bogorodici.'],
+[1,9,'Sv. arhiđakon Stefan','Stevanjdan, treći dan Božića',2,'Spomen na prvog hrišćanskog mučenika. Česta krsna slava.'],
+[1,14,'Mali Božić','Sv. Vasilije Veliki, Obrezanje Gospodnje',2,'Pravoslavna Nova godina po julijanskom kalendaru. Domaćice prave vasilicu, pitu ili kolač sa novčićem.'],
+[1,18,'Krstovdan','Uoči Bogojavljenja',1,'Strogi posni dan. Osveštava se voda, bogojavljenska vodica, koju vernici nose kući.'],
+[1,19,'Bogojavljenje','Krštenje Gospodnje',3,'Krštenje Hristovo na reci Jordanu. Pozdrav je „Bogo se javi“, a odgovor „Vaistinu se javi“. Krst se baca u reku, a mladići plivaju da ga izvade.'],
+[1,20,'Sv. Jovan Krstitelj','Jovanjdan',2,'Sabor Sv. Jovana Krstitelja. Jedna od najčešćih krsnih slava.'],
+[1,27,'Sveti Sava','Prvi srpski arhiepiskop',2,'Prosvetitelj i osnivač samostalne srpske crkve. Školska slava: deca recituju, seče se kolač u školama.'],
+[1,31,'Sv. Atanasije Veliki','Tanasijevdan',1,'Česta krsna slava.'],
+[2,12,'Sveta tri jerarha','Vasilije, Grigorije i Jovan',1,'Spomen na tri velika crkvena učitelja.'],
+[2,14,'Sv. Trifun','Zaštitnik vinograda',1,'Orezuje se loza i zaliva vinom za dobar rod.'],
+[2,15,'Sretenje Gospodnje','Dan državnosti Srbije',2,'Susret starca Simeona sa Hristom u hramu. Narod kaže da se tog dana sreću zima i leto.'],
+[2,23,'Sv. Haralampije','',1,'Česta krsna slava.'],
+[3,22,'Mladenci','Sv. 40 mučenika sevastijskih',1,'Parovi venčani u protekloj godini primaju goste, a mese se mladenci, mali kolačići.'],
+[4,7,'Blagovesti','Blagovest Presvetoj Bogorodici',3,'Arhangel Gavrilo javlja Bogorodici da će roditi Sina Božijeg. Iako pada u Velikom postu, riba je dozvoljena.'],
+[5,6,'Đurđevdan','Sv. velikomučenik Georgije',2,'Prolećni praznik: umiva se vodom sa cvećem, pletu se venci od vrbe i cveća. Jedna od najčešćih slava.'],
+[5,12,'Sv. Vasilije Ostroški','',1,'Čudotvorac iz manastira Ostrog.'],
+[5,22,'Sv. Nikola letnji','Prenos moštiju Sv. Nikole',1,'Letnji Nikoljdan, česta preslava i crkvena slava.'],
+[5,24,'Sv. Kirilo i Metodije','Slovenski prosvetitelji',1,'Tvorci prvog slovenskog pisma.'],
+[6,28,'Vidovdan','Sv. knez Lazar i kosovski mučenici',2,'Spomen na Kosovsku bitku 1389. i na sve stradale za otadžbinu.'],
+[7,7,'Ivanjdan','Rođenje Sv. Jovana Krstitelja',2,'Narod veruje da tog dana sunce triput zastane. Bere se ivanjsko cveće i pletu venčići.'],
+[7,12,'Petrovdan','Sv. apostoli Petar i Pavle',2,'Završava se Petrovski post. Uoči praznika pale se lile, petrovdanske vatre.'],
+[7,26,'Sabor Sv. arhangela Gavrila','Letnji Aranđelovdan',1,''],
+[7,30,'Sv. Ognjena Marija','',1,'Narod je slavi kao sestru Sv. Ilije.'],
+[8,2,'Ilindan','Sv. prorok Ilija',2,'Sv. Ilija gromovnik. Po verovanju se tog dana ne rade poljski poslovi.'],
+[8,9,'Sv. Pantelejmon','Iscelitelj',1,''],
+[8,19,'Preobraženje','Preobraženje Gospodnje',3,'Hristos se na gori Tavor preobrazio pred učenicima. Osveštava se grožđe i voće. Pada u Gospojinskom postu, riba je dozvoljena.'],
+[8,28,'Velika Gospojina','Uspenje Presvete Bogorodice',3,'Završetak Gospojinskog posta. Jedan od najvećih Bogorodičinih praznika.'],
+[9,11,'Usekovanje','Glave Sv. Jovana Krstitelja',2,'Strogi posni dan. Narodni običaj je da se ne jede ništa okruglo i crveno.'],
+[9,21,'Mala Gospojina','Rođenje Presvete Bogorodice',2,'Česta crkvena i seoska slava, sa litijama i saborima.'],
+[9,27,'Krstovdan','Vozdviženje Časnog krsta',2,'Podizanje Časnog krsta u Jerusalimu. Posni dan, bez obzira na koji dan u nedelji padne.'],
+[10,14,'Pokrov Presvete Bogorodice','',1,''],
+[10,19,'Sv. apostol Toma','Tomindan',1,''],
+[10,27,'Sveta Petka','Prepodobna mati Paraskeva',2,'Zaštitnica žena i bolesnih, jedna od najomiljenijih svetiteljki.'],
+[10,31,'Sv. apostol Luka','Lučindan',1,''],
+[11,8,'Mitrovdan','Sv. velikomučenik Dimitrije',2,'Narod kaže da od Đurđevdana do Mitrovdana traje leto, a od Mitrovdana do Đurđevdana zima.'],
+[11,14,'Sv. Kozma i Damjan','Vračevi',1,'Besplatni lekari, zaštitnici bolesnih.'],
+[11,16,'Đurđic','Prenos moštiju Sv. Georgija',1,''],
+[11,21,'Aranđelovdan','Sabor Sv. arhangela Mihaila',2,'Posle Nikoljdana jedna od najčešćih slava.'],
+[11,24,'Mratindan','Sv. Stefan Dečanski',1,''],
+[11,26,'Sv. Jovan Zlatousti','',1,''],
+[12,4,'Vavedenje','Vavedenje Presvete Bogorodice',2,'Bogorodica kao trogodišnja devojčica uvedena u hram. Pada u Božićnom postu, riba je dozvoljena.'],
+[12,13,'Sv. apostol Andrej Prvozvani','Andrijevdan',1,''],
+[12,17,'Sv. Varvara','',1,''],
+[12,19,'Sveti Nikola','Nikoljdan',2,'Najčešća slava u Srbiji. Pada u Božićnom postu, pa je slava posna, sa ribom.'],
+[12,25,'Sv. Spiridon','',1,'']
+].map(a=>({m:a[0],d:a[1],n:a[2],s:a[3],r:a[4],t:a[5]}));
+const MOV=[
+[-57,'Zimske zadušnice','Subota pred Mesopusnu nedelju',1,'Dan pomena preminulima: odlazi se na groblje, nose se žito, sveće i hrana.'],
+[-56,'Mesopusna nedelja','',1,'Poslednji dan kad se jede meso pre Velikog posta.'],
+[-49,'Bele poklade','Oproštajna nedelja',1,'Poslednji dan pre Velikog posta. Ukućani jedni od drugih traže oproštaj.'],
+[-48,'Čisti ponedeljak','Počinje Veliki post',1,'Prvi dan Velikog, Uskršnjeg posta.'],
+[-43,'Todorova subota','Sv. Teodor Tiron',1,'U selima su se tog dana održavale trke konja.'],
+[-8,'Lazareva subota','Vrbica',2,'Deca dolaze u crkvu sa zvončićima, osveštavaju se vrbove grančice.'],
+[-7,'Cveti','Ulazak Gospodnji u Jerusalim',2,'Riba je dozvoljena. Uoči Cveti devojke se umivaju vodom sa cvećem.'],
+[-2,'Veliki petak','Stradanje Gospodnje',2,'Najstroži posni dan u godini. Farbaju se jaja, a prvo crveno jaje je čuvarkuća.'],
+[0,'Vaskrs','Vaskrsenje Hristovo',3,'Najveći hrišćanski praznik. Pozdrav je „Hristos vaskrse“, a odgovor „Vaistinu vaskrse“. Tucanje jajima je obavezno.'],
+[1,'Vaskrsni ponedeljak','Drugi dan Vaskrsa',2,''],
+[8,'Pobusani ponedeljak','',1,'Posećuju se grobovi i „pobusavaju“, uređuju.'],
+[39,'Spasovdan','Vaznesenje Gospodnje',2,'Četrdeseti dan od Vaskrsa. Krsna slava Beograda.'],
+[48,'Letnje zadušnice','Subota pred Duhove',1,'Dan pomena preminulima.'],
+[49,'Duhovi','Trojice, Silazak Svetog Duha',3,'Pedeseti dan posle Vaskrsa. Crkve se kite lipom i zelenilom.'],
+[50,'Duhovski ponedeljak','',1,''],
+[57,'Počinje Petrovski post','',1,'Post traje do Petrovdana, 12. jula.']
+].map(a=>({o:a[0],n:a[1],s:a[2],r:a[3],t:a[4]}));
+const SP={
+det:{n:'Detinjci',s:'Treća nedelja pred Božić',r:1,t:'Roditelji vezuju decu, a deca se odvezuju obećanjem da će biti dobra.'},
+mat:{n:'Materice',s:'Druga nedelja pred Božić',r:1,t:'Deca vezuju majke, a majke se odvezuju poklonima.'},
+oci:{n:'Oci',s:'Nedelja pred Božić',r:1,t:'Deca vezuju očeve, a očevi se odvezuju poklonima.'},
+zad:{n:'Jesenje zadušnice',s:'Subota pred Mitrovdan',r:1,t:'Dan pomena preminulima.'}};
+const YC={};
+function ym(y){if(YC[y])return YC[y];const M={};const put=(t,f)=>{if(t.getFullYear()!==y)return;(M[key(t)]=M[key(t)]||[]).push(f)};
+FIX.forEach(f=>put(D(y,f.m-1,f.d),f));const E=easter(y);MOV.forEach(f=>put(add(E,f.o),f));
+[y,y+1].forEach(yy=>{let o=D(yy,0,6);while(o.getDay()!==0)o=add(o,-1);put(o,SP.oci);put(add(o,-7),SP.mat);put(add(o,-14),SP.det)});
+let z=D(y,10,7);while(z.getDay()!==6)z=add(z,-1);put(z,SP.zad);
+Object.values(M).forEach(a=>a.sort((p,q)=>q.r-p.r));return YC[y]=M}
+const feasts=t=>ym(t.getFullYear())[key(t)]||[];
+const topR=t=>{const f=feasts(t);return f.length?f[0].r:0};
+
+const LV={voda:['Na vodi','Bez ulja, mesa, mleka, jaja i ribe.'],ulje:['Na ulju','Posna jela sa uljem. Bez mesa, mleka, jaja i ribe.'],riba:['Riba dozvoljena','Posno, uz ribu, ulje i vino.'],sir:['Bez mesa','Sirna nedelja: sir, mleko i jaja da, meso ne.'],strogo:['Strogi post','Najstroži dan. Ko može, ne jede ništa do večeri, ili samo hleb i vodu.'],mrsno:['Mrsno','Nema posta, jede se sve.']};
+function fastOn(t){const y=t.getFullYear(),md=(t.getMonth()+1)*100+t.getDate(),w=t.getDay(),E=easter(y),o=diff(E,t);let n;
+if(md>=107&&md<=117)return null;
+if((o>=0&&o<=6)||(o>=49&&o<=55)||(o>=-69&&o<=-64))return null;
+if(o>=-55&&o<=-49)return{l:'sir',n:'Sirna nedelja'};
+if(o>=-48&&o<=-1){n='Veliki (Uskršnji) post';if(o===-2)return{l:'strogo',n};if(o===-7||(md===407&&o<-6))return{l:'riba',n};if(o===-8||w===0||w===6)return{l:'ulje',n};return{l:'voda',n}}
+if(t>=add(E,57)&&md<=711)return{l:w===3||w===5?'voda':w===1?'ulje':'riba',n:'Petrovski post'};
+if(md>=814&&md<=827){n='Gospojinski post';if(md===819)return{l:'riba',n};return{l:w===0||w===6?'ulje':'voda',n}}
+if(md>=1128||md<=106){n='Božićni post';if(md===106)return{l:'strogo',n};if(md===1204||md===1219)return{l:'riba',n};if(w===3||w===5)return{l:'voda',n};if(md>=1128&&md<=1219)return{l:w===1?'ulje':'riba',n};if(md>=1220)return{l:w===0||w===6?'riba':'ulje',n};return{l:'ulje',n}}
+if(md===118)return{l:'voda',n:'Krstovdan'};if(md===911)return{l:'voda',n:'Usekovanje'};if(md===927)return{l:'ulje',n:'Krstovdan'};
+if(w===3||w===5)return{l:'ulje',n:w===3?'Posna sreda':'Posni petak'};return null}
+const lvl=t=>{const f=fastOn(t);return f?f.l:'mrsno'};
+const chip=l=>`<span class="chip l-${l}"><i></i>${LV[l][0]}</span>`;
+
+const RECS=[
+{n:'Posni prebranac',l:'ulje',t:'3 h',p:'6 osoba',i:['500 g belog pasulja','1 kg crnog luka','4 kašike ulja','2 kašike aleve paprike','2 lista lovora','biber, so'],k:['Pasulj potopi preko noći, prokuvaj 10 minuta, ocedi.','Nalij svežom vodom i kuvaj sa lovorom dok ne omekša, oko sat i po.','Luk iseci na rebarca i dinstaj na ulju dok ne postane staklast, pa dodaj alevu papriku.','U posudu za rernu ređaj pasulj i luk, nalij sa malo vode od kuvanja.','Peci na 200°C oko 45 minuta, dok se gore ne napravi korica.'],d:'Prebranac je bolji sutradan. Zato ga baba uvek pravila duplo, a ja uvek jeo duplo.'},
+{n:'Posna sarma sa pirinčem',l:'ulje',t:'2,5 h',p:'6 osoba',i:['1 glavica kiselog kupusa','300 g pirinča','2 glavice crnog luka','1 šargarepa','ulje, aleva paprika, biber','suva paprika ili dimljena so po želji'],k:['Luk i rendanu šargarepu prodinstaj na ulju, dodaj opran pirinač i začine.','Kupus raslistaj, odseci debela rebra, uvij fil u listove.','Na dno šerpe stavi iseckani kupus, poređaj sarme, pokrij listovima.','Nalij vodom da ogrezne i kuvaj lagano oko 2 sata.','Pred kraj dodaj zapršku od ulja, brašna i aleve paprike.'],d:'Sarma se ne broji, sinko. Ko broji sarme, taj ne posti, nego knjigovođa.'},
+{n:'Riblja čorba',l:'riba',t:'1,5 h',p:'6 osoba',i:['1,5 kg rečne ribe (šaran, som, štuka)','1 kg crnog luka','2 kašike aleve paprike','1 kašika ljute paprike','1 kašika paradajz pirea','so'],k:['Luk sitno iseci, stavi u kotlić sa 3 litra vode i kuvaj dok se ne raspadne.','Dodaj krupnije komade ribe, alevu i ljutu papriku i paradajz.','Kuvaj na jakoj vatri oko 30 minuta, bez mešanja, samo protresaj kotlić.','Posoli na kraju i služi sa ljutom papričicom.'],d:'Čorba mora da ključa kao komšija kad mu pričaš o politici.'},
+{n:'Šaran u rerni sa lukom',l:'riba',t:'1 h',p:'4 osobe',i:['1 šaran od oko 1,5 kg','3 glavice crnog luka','2 paradajza','4 kašike ulja','aleva paprika, biber, so','limun'],k:['Šarana očisti, zaseci po leđima na 2 cm, posoli i pobiberi.','U zaseke stavi kolutove limuna.','Luk i paradajz iseci na kolutove i stavi na dno pleha, preko ribu.','Pospi ulje i alevu papriku, peci na 220°C oko 45 minuta.'],d:'Šaran za Badnje veče. Kost u grlu? Pa to ti je da paziš šta jedeš, a ne samo koliko.'},
+{n:'Posne punjene paprike',l:'ulje',t:'1,5 h',p:'5 osoba',i:['10 paprika babura','250 g pirinča','2 glavice crnog luka','1 šargarepa','peršun','500 ml paradajz soka','ulje, biber, so'],k:['Luk i šargarepu prodinstaj na ulju, dodaj pirinač, peršun i začine.','Paprikama izvadi semenke i napuni filom do tri četvrtine.','Poređaj u šerpu, nalij paradajz sokom i vodom.','Kuvaj poklopljeno oko sat vremena na laganoj vatri.'],d:'Punjena paprika je kao dobar komšija: spolja obična, a unutra ima nešto.'},
+{n:'Žito za slavu i zadušnice',l:'voda',t:'2 h + noć',p:'za slavu',i:['500 g pšenice','300 g mlevenih oraha','200 g šećera u prahu','vanilin šećer','rendana kora limuna'],k:['Pšenicu operi i kuvaj oko sat i po, dok ne omekša.','Ocedi i raširi na čistu krpu da se osuši preko noći.','Sameli pšenicu i pomešaj sa orasima, šećerom i limunom.','Uobliči u činiji i ukrasi orasima i šećerom u prahu.'],d:'Žito se sprema za pokoj duša. Ja sam ga uvek probao, da duše ne dobiju nešto loše.'},
+{n:'Posna proja',l:'ulje',t:'45 min',p:'6 osoba',i:['400 g kukuruznog brašna','1 kesica praška za pecivo','1 dl ulja','4 dl kisele vode','so'],k:['Pomešaj brašno, prašak i so.','Dodaj ulje i kiselu vodu, umuti dok se ne dobije gusta smesa.','Sipaj u nauljen pleh i peci na 200°C oko 35 minuta, dok ne porumeni.'],d:'Proja i kiseli kupus, to je bila nedeljna gozba. Kad smo bili bogati, bilo je i dve proje.'},
+{n:'Krompir paprikaš',l:'ulje',t:'1 h',p:'4 osobe',i:['1 kg krompira','2 glavice crnog luka','1 šargarepa','1 kašika aleve paprike','2 lista lovora','ulje, so, biber, peršun'],k:['Luk prodinstaj na ulju, dodaj šargarepu i alevu papriku.','Dodaj krompir na kocke i nalij vodom da ogrezne.','Kuvaj sa lovorom oko 30 minuta, dok se krompir ne raskuva malo.','Pospi peršunom pred služenje.'],d:'Paprikaš bez mesa? Pa nema problema. Ja zamislim meso, i dodam još jednu krišku hleba.'},
+{n:'Posne palačinke',l:'ulje',t:'30 min',p:'4 osobe',i:['300 g brašna','5 dl kisele vode','3 kašike ulja','prstohvat soli','pekmez, orasi ili tahan za fil'],k:['Umuti brašno, kiselu vodu, ulje i so u glatku smesu.','Ostavi da odstoji 15 minuta.','Peci tanke palačinke na zagrejanom, malo nauljenom tiganju.','Puni pekmezom ili orasima sa šećerom.'],d:'Prva palačinka uvek propadne. Zato je ja odmah pojedem, da je ne gledaju gosti.'},
+{n:'Čorbast pasulj na vodi',l:'voda',t:'2 h',p:'6 osoba',i:['500 g pasulja','1 glavica crnog luka','1 šargarepa','1 koren peršuna','2 lista lovora','suva paprika, biber, so'],k:['Pasulj potopi preko noći, prokuvaj i ocedi prvu vodu.','Nalij svežom vodom, dodaj ceo luk, šargarepu, peršun i lovor.','Kuvaj lagano sat i po, dok pasulj ne omekša.','Začini suvom paprikom, biberom i solju. Bez ulja i zaprške.'],d:'Na vodi je strogo, ali pasulj je pasulj. Hleb umakni pa ćutke jedi, to je deo posta.'},
+{n:'Kompot od suvih šljiva',l:'voda',t:'30 min',p:'6 osoba',i:['300 g suvih šljiva','100 g suvih jabuka','2 l vode','2 karanfilića','štapić cimeta','šećer po ukusu'],k:['Suvo voće operi.','Stavi u vodu sa karanfilićem i cimetom i kuvaj 20 minuta.','Zasladi i ostavi da se ohladi.'],d:'Ovo se pije za Badnje veče. A i za stomak posle prebranca, ako me pitaš.'}
+];
+
+const JOKES=[
+['post','Pitao me pop jednom: „Dedo, postiš li?“ Kažem: „Postim, oče, ali stomak mi to ne zna. Ćutimo obojica da ga ne sekiramo.“'],
+['post','Post nije samo da ne jedeš mrsno, kaže pop, nego i da ne ogovaraš. E, tu sam se ja omrsio svaki put, još pre ručka.'],
+['post','U postu je dozvoljeno sve što pliva, kaže tvoja baba. Ja onda ubacim prase u kadu. Jurila me oklagijom od Vavedenja do Nikoljdana.'],
+['post','Tvoja baba je pravila posnu sarmu tako dobru da sam se svake godine ispovedao što sam pojeo tri tanjira posnog.'],
+['post','Kad je baba kuvala prebranac, pola sela je postilo s nama. Neko iz vere, a neko što je mirisalo do crkve.'],
+['post','Ja sam, sinko, sedam nedelja Velikog posta izdržao bez sira. Osmu nedelju je bio Vaskrs, a devetu sam se lečio od jaja.'],
+['slava','Na slavi kod Mileta kum je zakasnio tri sata. Kaže, tražio kuću. Pa po mirisu sarme, bre, mogao si da je nađeš iz Kragujevca.'],
+['slava','Slavski kolač drže dvojica. Jedan da okreće, a drugi da pazi da ovaj prvi ne odvali sebi veće parče.'],
+['slava','Pita mene komšija koju slavu slavim. Kažem: „Svetog Nikolu.“ „Zimskog ili letnjeg?“ „Oba, sinko. Nisam ja izbirljiv.“'],
+['slava','Znaš kako se zna pravi Srbin? Slavu slavi tri dana, a priča o njoj tri godine.'],
+['slava','Na slavi se ne kaže gostu „idi kući“. Kaže se „hoćeš još malo sarme“. Posle treće porcije sam ode.'],
+['slava','Pravo slavsko žito mora da bude tvrdo taman koliko treba. Kad padne na pod, a ti se sagneš, a ono se nije ni pomerilo.'],
+['praznici','Na Bogojavljenje sam skočio u reku za krst. Krst nisam uhvatio, ali sam uhvatio kijavicu. Trajala do Sretenja, pa me na Sretenje i ostavila, valjda se srela s nekim drugim.'],
+['praznici','Za Vaskrs smo se tukli jajima. Ja sam uvek imao najjače jaje. Tajna? Bilo je drveno. Al’ to ne pričaj nikom, posebno ne popu.'],
+['praznici','Na Veliki petak se ne radi ništa, kaže običaj. Ja sam taj običaj poštovao i ostalih dana, iz poštovanja.'],
+['praznici','Badnjak sam uvek sekao sam. Jedne godine udarim triput, a on se ne da. Kad sam se osvrnuo, ono komšijina bandera.'],
+['praznici','Pita me unuk koliko mi je godina. Kažem: „Po starom ili po novom kalendaru?“ Dok je on računao onih trinaest dana, ja sam pojeo njegovu česnicu.'],
+['praznici','Mi stari smo znali crkveni kalendar napamet. Ne iz pameti, nego što je svaki drugi dan neka slava, pa da znaš gde ćeš na ručak.'],
+['praznici','Na Mladence sam baki doneo cveće. Ona pita: „A gde su ti mladenci?“ Kažem: „Pa ti i ja, ženo, samo smo se malo otegli.“'],
+['praznici','Na Ilindan ne valja raditi u polju, da ne udari grom. Ja sam za svaki slučaj ceo avgust sedeo u hladu.'],
+['post','Deda tvoj kaže da posti. A ja gledam, iz špajza nestaje sira. Valjda su miševi omrsili.','b'],
+['slava','Za slavu sam mesila kolač od pet ujutru, kuvala, pekla, ribala. Deda ustane u deset, protegne se i kaže: „Uh, umorila me ova slava.“','b'],
+['slava','Na slavi deda drži zdravicu, a ja sve ostalo. Tako je to kod nas: on priča, ja radim, a gosti misle da je slavu spremio on.','b'],
+['post','Kad sam se udala, deda mi kaže: „Ženo, ja ti malo jedem.“ Pedeset godina posle, još čekam taj dan.','b'],
+['praznici','Na Badnje veče deda kvoca po slami da bude mnogo pilića. Četrdeset godina kvoca, a kokoš nijednu viška. Nije on kvočka, sine, nego petao.','b'],
+['slava','Kad deda kaže „samo još jednu rakiju, za svetitelja“, ja odmah odem da namestim ćebe na kauču.','b'],
+['post','Pita se ne pravi pitanjem, nego rukama i strpljenjem. Ko stoji pored mene i pita kako, taj je neće ni naučiti, nego će je samo pojesti.','b'],
+['praznici','Deda je govorio da je on najbolje farbao jaja za Vaskrs. Jeste, farbao je. Prste, sto, stolnjak i mačku. Jaja sam posle ja.','b']
+];
+
+const MOL=[
+{id:'oce-nas',k:'dan',n:'Oče naš',w:'Gospodnja molitva, za svaki dan',t:'Oče naš, Koji si na nebesima, da se sveti ime Tvoje, da dođe Carstvo Tvoje, da bude volja Tvoja i na zemlji kao na nebu. Hleb naš nasušni daj nam danas. I oprosti nam dugove naše kao što i mi opraštamo dužnicima svojim. I ne uvedi nas u iskušenje, no izbavi nas od zloga.\nJer je Tvoje Carstvo i sila i slava, Oca i Sina i Svetoga Duha, sada i uvek i u vekove vekova. Amin.'},
+{id:'care-nebeski',k:'dan',n:'Care nebeski',w:'Molitva Svetom Duhu, na početku molitve',t:'Care nebeski, Utešitelju, Duše istine, Koji si svuda prisutan i sve ispunjavaš, Riznico dobara i Davaoče života, dođi i useli se u nas, i očisti nas od svake skverni, i spasi, Blagi, duše naše.'},
+{id:'trisveto',k:'dan',n:'Sveti Bože',w:'Trisveta pesma, čita se triput',t:'Sveti Bože, Sveti Krepki, Sveti Besmrtni, pomiluj nas. (triput)\nSlava Ocu i Sinu i Svetome Duhu, i sada i uvek i u vekove vekova. Amin.'},
+{id:'trojice',k:'dan',n:'Presveta Trojice',w:'Molitva Svetoj Trojici',t:'Presveta Trojice, pomiluj nas; Gospode, očisti grehe naše; Vladiko, oprosti bezakonja naša; Sveti, poseti i isceli nemoći naše, imena Tvoga radi.\nGospode, pomiluj. (triput)'},
+{id:'bogorodice',k:'dan',n:'Bogorodice Djevo',w:'Molitva Presvetoj Bogorodici',t:'Bogorodice Djevo, raduj se, blagodatna Marijo, Gospod je s Tobom; blagoslovena si Ti među ženama, i blagosloven je plod utrobe Tvoje, jer si rodila Spasa duša naših.'},
+{id:'isusova',k:'dan',n:'Isusova molitva',w:'Kratka molitva koja se ponavlja u sebi, tokom celog dana',t:'Gospode Isuse Hriste, Sine Božiji, pomiluj me grešnoga.'},
+{id:'andjeo',k:'dan',n:'Anđelu čuvaru',w:'Narodna molitva, često se uči sa decom',t:'Anđele Božiji, čuvaru moj sveti, koji si mi od Boga s neba dat da me čuvaš, usrdno ti se molim: prosveti me danas, i od svakoga zla sačuvaj me, na dobro delo uputi me, i na put spasenja upravi me. Amin.'},
+{id:'vece',k:'dan',n:'Večernja molitva',w:'Pred spavanje',t:'Gospode Bože naš, ako sam danas sagrešio rečju, delom ili mišlju, kao Blag i Čovekoljubiv oprosti mi. Miran i spokojan san daruj mi. Anđela Tvoga čuvara pošalji da me zakrili i sačuva od svakoga zla, jer si Ti čuvar duša i tela naših, i Tebi slavu uznosimo, Ocu i Sinu i Svetome Duhu, sada i uvek i u vekove vekova. Amin.'},
+{id:'verujem',k:'dan',n:'Simvol vere',w:'Verujem, ispovedanje pravoslavne vere',t:'Verujem u jednoga Boga Oca, Svedržitelja, Tvorca neba i zemlje, i svega vidljivoga i nevidljivoga.\nI u jednoga Gospoda Isusa Hrista, Sina Božijega, Jedinorodnoga, od Oca rođenoga pre svih vekova; Svetlost od Svetlosti, Boga istinitoga od Boga istinitoga, rođenoga, ne stvorenoga, jednosuštnoga Ocu, kroz Koga je sve postalo; Koji je radi nas ljudi i radi našega spasenja sišao s nebesa, i ovaplotio se od Duha Svetoga i Marije Djeve, i postao čovek; I Koji je raspet za nas u vreme Pontija Pilata, i stradao, i pogreben; I Koji je vaskrsao u treći dan po Pismu; I Koji se uzneo na nebesa, i sedi s desne strane Oca; I Koji će opet doći sa slavom da sudi živima i mrtvima, i Njegovom Carstvu neće biti kraja.\nI u Duha Svetoga, Gospoda, Životvornoga, Koji od Oca ishodi, Koji se sa Ocem i Sinom zajedno poštuje i zajedno slavi, Koji je govorio kroz proroke.\nU jednu, svetu, sabornu i apostolsku Crkvu.\nIspovedam jedno krštenje za oproštaj grehova.\nČekam vaskrsenje mrtvih, i život budućega veka. Amin.'},
+{id:'pred-jelo',k:'trpeza',n:'Molitva pred jelo',w:'Posle nje se čita i Oče naš',t:'Oči svih u Tebe, Gospode, gledaju, i Ti im daješ hranu njihovu u pravo vreme; otvaraš ruku Svoju i ispunjavaš blagoslovom sve živo.\nGospode, blagoslovi jelo i piće slugama Tvojim. Amin.'},
+{id:'posle-jela',k:'trpeza',n:'Molitva posle jela',w:'Zahvalnost posle obroka',t:'Blagodarimo Ti, Hriste Bože naš, što si nas nasitio zemaljskih Tvojih dobara; ne liši nas ni nebeskoga Tvoga Carstva, nego kao što si došao među učenike Svoje, Spase, i mir si im dao, dođi i k nama i spasi nas. Amin.'},
+{id:'jefrem',k:'post',n:'Molitva Sv. Jefrema Sirina',w:'Glavna molitva Velikog posta, uz metanije',t:'Gospode i Vladiko života moga, duh lenjosti, malodušnosti, vlastoljublja i praznoslovlja ne daj mi.\nA duh celomudrenosti, smiranoumlja, trpljenja i ljubavi daruj meni, slugi Tvome.\nDa, Gospode Care, daruj mi da vidim svoja sagrešenja i da ne osuđujem brata svoga, jer si blagosloven u vekove vekova. Amin.'},
+{id:'bozic',k:'praznik',n:'Tropar Božića',w:'Peva se od Božića do Bogojavljenja',f:[[1,7],[1,6],[1,8],[1,9]],t:'Rođenje Tvoje, Hriste Bože naš, obasja svetu svetlost razuma; jer se u njemu oni koji zvezdama služahu od zvezde naučiše da se klanjaju Tebi, Suncu pravde, i da poznaju Tebe, Istok sa visine. Gospode, slava Tebi.'},
+{id:'bogojavljenje',k:'praznik',n:'Tropar Bogojavljenja',w:'Krštenje Gospodnje',f:[[1,19],[1,18],[1,20]],t:'U Jordanu kad si se krštavao, Gospode, javi se poklonjenje Trojici; jer glas Roditelja svedočaše Tebi, nazivajući Te ljubljenim Sinom, i Duh u obliku goluba potvrđivaše istinitost reči. Javivši se, Hriste Bože, i prosvetlivši svet, slava Tebi.'},
+{id:'vaskrs',k:'praznik',n:'Tropar Vaskrsa',w:'Peva se 40 dana, od Vaskrsa do Spasovdana',e:[0,1],t:'Hristos vaskrse iz mrtvih, smrću smrt uništi, i onima koji su u grobovima život darova.'},
+{id:'slava',k:'praznik',n:'Pri sečenju slavskog kolača',w:'Pevaju domaćin i gosti dok se kolač okreće',t:'Slava Tebi, Hriste Bože, nado naša, slava Tebi.\nHristos posredi nas. Jest i biće.\nTropar svog svetitelja zaštitnika pitaj sveštenika ili ga potraži u molitveniku.'},
+{id:'badnjak-seca',k:'obicaj',n:'Seča badnjaka',w:'Badnji dan, rano ujutru u šumi',x:md=>md===106,t:'Domaćin se pred hrastom prekrsti, pozdravi ga i pospe žitom:\nDomaćin: „Dobro jutro, badnjače! Srećan ti Badnji dan!“\nPa seče iz tri udarca, sa istočne strane, i nosi badnjak kući bez osvrtanja.'},
+{id:'badnjak-unos',k:'obicaj',n:'Unošenje badnjaka',w:'Badnje veče, na pragu kuće',x:md=>md===106,t:'Domaćin unosi badnjak desnom nogom preko praga.\nDomaćin: „Dobro veče i srećan vam Badnji dan!“\nUkućani: „Dobro ti Bog dao i srećan ti bio!“\nDomaćica ga posipa žitom, a badnjak se stavlja na vatru ili kraj nje.'},
+{id:'slama',k:'obicaj',n:'Unošenje slame',w:'Badnje veče, posle badnjaka',x:md=>md===106,t:'Domaćin unosi slamu i prostire je po podu, pa kvoca kao kvočka:\nDomaćin: „Kvo, kvo, kvo!“\nDeca idu za njim i pijuču kao pilići:\nDeca: „Piju, piju, piju!“\nU slamu se bacaju orasi i bombone, a deca ih traže. To je za mnoštvo i berićet u kući.'},
+{id:'polozajnik',k:'obicaj',n:'Položajnik',w:'Božić ujutru, prvi gost u kući',x:md=>md===107,t:'Položajnik ulazi desnom nogom i pozdravlja s praga:\nPoložajnik: „Hristos se rodi! Srećan vam Božić!“\nUkućani: „Vaistinu se rodi!“\nDomaćica ga posipa žitom. Položajnik priđe ognjištu, džara badnjak da vrcaju varnice i govori:\nPoložajnik: „Koliko varnica, toliko u ovoj kući sreće i zdravlja, toliko pilića, jaganjaca, prasića i novaca, a najviše zdravlja i veselja!“\nPosle sedne nakratko, da kvočke dobro sede na jajima, a domaćin ga daruje čarapama, peškirom ili košuljom.'},
+{id:'bozic-pozdrav',k:'obicaj',n:'Božićni pozdrav i česnica',w:'Od Božića do Bogojavljenja',x:md=>md>=107&&md<=118,t:'Pozdrav: „Hristos se rodi!“\nOdgovor: „Vaistinu se rodi!“\nZa ručkom se česnica okreće po suncu i lomi između ukućana. Kome zapadne novčić, ceo dom mu kaže:\nSvi: „Srećna ti godina, sreća te pratila!“'},
+{id:'bogojavljenje-pozdrav',k:'obicaj',n:'Bogojavljenski pozdrav',w:'Na Bogojavljenje i Jovanjdan',x:md=>md===119||md===120,t:'Pozdrav: „Bogo se javi!“\nOdgovor: „Vaistinu se javi!“\nKo izvadi krst iz reke, njemu se kaže: „Srećan ti krst, cele godine zdrav bio!“'},
+{id:'vaskrs-pozdrav',k:'obicaj',n:'Vaskršnji pozdrav',w:'Od Vaskrsa do Spasovdana, 40 dana',o:[0,39],t:'Pozdrav: „Hristos vaskrse!“\nOdgovor: „Vaistinu vaskrse!“\nPri tucanju jajima pobednik uzima jaje pobeđenog. Prvo crveno jaje, čuvarkuća, čuva se do sledećeg Vaskrsa.'},
+{id:'slava-gost',k:'obicaj',n:'Dolazak na slavu',w:'Gost na pragu i domaćin',t:'Gost: „Srećna slava, domaćine! Da je slaviš u zdravlju još mnogo godina!“\nDomaćin: „Hvala, dobro došli! Sa srećom i tebi tvoja.“\nKad se uzima žito, za pokoj predaka kaže se:\nGost: „Bog da im dušu prosti.“'},
+{id:'kolac',k:'obicaj',n:'Lomljenje slavskog kolača',w:'Domaćin, sveštenik i ukućani',t:'Dok se kolač okreće, peva se:\nSvi: „Slava Tebi, Hriste Bože, nado naša, slava Tebi.“\nKad se kolač prelomi i podigne:\nSveštenik ili domaćin: „Hristos posredi nas.“\nOdgovor: „Jest i biće.“\nPosle se ljube i čestitaju:\nSvi: „Srećna slava! Da je slavite sa zdravljem i berićetom, i da vam svetac bude na pomoći!“'},
+{id:'zdravica',k:'obicaj',n:'Slavska zdravica',w:'Domaćin diže čašu za trpezom',t:'Domaćin: „Slava Ocu i Sinu i Svetome Duhu! Pomozi, sveti zaštitniče naš, kao što si pomagao i starima našim. Da nam bude zdravlja, mira i sloge u kući, i da se svi ovako sastajemo i dogodine. U zdravlje!“\nGosti: „Bog ti pomogao i svetac tvoj! U zdravlje!“'},
+{id:'materice',k:'obicaj',n:'Detinjci, Materice, Oci',w:'Tri nedelje pred Božić',t:'Deca ujutru vežu majci (na Materice) ili ocu (na Oce) noge kanapom ili šalom:\nDeca: „Srećne Materice! Šta daješ da se odrešiš?“\nMajka: „Evo, deco, da se odrešim!“ i daje poklon ili slatkiše.\nNa Detinjce roditelji vežu decu, a deca se odrešuju obećanjem da će biti dobra.'},
+{id:'mladenci',k:'obicaj',n:'Mladenci',w:'22. mart, parovi venčani prošle godine',x:md=>md===322,t:'Gosti: „Srećni Mladenci! Da ste živi i zdravi, i da vas bude više do sledeće godine!“\nMladenci: „Hvala, i vama sreća!“'},
+{id:'pomen',k:'obicaj',n:'Pomen i zadušnice',w:'Na groblju, pri pomenu ili kad se sazna za smrt',t:'Kad se pominje preminuli:\nSvi: „Bog da mu dušu prosti.“\nOdgovor: „Bog da prosti.“\nPri odlasku sa groblja ili kad se pije za pokoj ne kucka se čašama, nego se malo prolije na zemlju za dušu pokojnog.'},
+{id:'pokoj',k:'pokoj',n:'Za upokojene',w:'Za zadušnice, pomene i žito',t:'Sa svetima upokoj, Hriste, duše usnulih slugu Tvojih, gde nema bolesti, ni tuge, ni uzdisaja, nego je život beskonačni.\nVečan im pomen. (triput)'}
+];
+function fastPeriod(t){const y=t.getFullYear(),E=easter(y),P=[];
+[y-1,y].forEach(yy=>P.push({n:'Božićni post',a:D(yy,10,28),b:D(yy+1,0,6),g:'Božića',gn:'Božić',gd:D(yy+1,0,7)}));
+P.push({n:'Veliki post',a:add(E,-48),b:add(E,-1),g:'Vaskrsa',gn:'Vaskrs',gd:E});
+P.push({n:'Petrovski post',a:add(E,57),b:D(y,6,11),g:'Petrovdana',gn:'Petrovdan',gd:D(y,6,12)});
+P.push({n:'Gospojinski post',a:D(y,7,14),b:D(y,7,27),g:'Velike Gospojine',gn:'Velika Gospojina',gd:D(y,7,28)});
+const E2=easter(y+1);P.push({n:'Veliki post',a:add(E2,-48),b:add(E2,-1),g:'Vaskrsa',gn:'Vaskrs',gd:E2});
+const cur=P.find(p=>t>=p.a&&t<=p.b);if(cur)return{...cur,cur:true};
+return{...P.filter(p=>p.a>t).sort((x,z)=>x.a-z.a)[0],cur:false}}
+function renderFastCount(){const t=TODAY,p=fastPeriod(t),el=document.querySelector('#fcount');
+if(!p.cur){const n=diff(t,p.a);el.innerHTML=`<h3 style="font-size:22px">Sledeći post</h3><div class="count"><span class="big">${n}</span><span><b style="font-size:20px">${p.n}</b><br><span class="muted">počinje ${n===1?'sutra':'za '+dani(n)}, ${DN[p.a.getDay()]} ${fmt(p.a)}</span></span></div>`;return}
+const N=diff(p.a,p.b)+1,k=diff(p.a,t)+1,g=diff(t,p.gd);let seg='';
+for(let i=0;i<N;i++){const d=add(p.a,i);seg+=`<i class="l-${lvl(d)} ${i<k-1?'p':''} ${i===k-1?'t':''}" title="${fmt(d)}: ${LV[lvl(d)][0]}"></i>`}
+el.innerHTML=`<div class="top2"><h3 style="font-size:22px">${p.n}</h3><span class="muted">${fmt(p.a)} – ${fmt(p.b)}</span></div>
+<div class="top2" style="justify-content:flex-start;margin-top:8px"><span class="dayn">${k}.</span><span class="of">dan posta od ${N}</span></div>
+<div class="segs">${seg}</div><div class="ends"><span>početak</span><span>${Math.round(k/N*100)}% za nama</span><span>${p.gn}</span></div>
+<div class="left">Do ${p.g} još <b>${dani(g)}</b>${k===N?', sutra je praznik!':''}</div>`}
+function fastDayLine(t){const p=fastPeriod(t);if(!p.cur)return'';const N=diff(p.a,p.b)+1,k=diff(p.a,t)+1;return`<p class="muted" style="font-size:15px">${k}. dan od ${N} · do ${p.g} još ${dani(diff(t,p.gd))}</p>`}
+const MK=[['sve','Sve'],['obicaj','Šta se kaže'],['dan','Svaki dan'],['trpeza','Za trpezu'],['post','Post'],['praznik','Praznici'],['pokoj','Za pokojne']];
+function customsFor(t){const md=(t.getMonth()+1)*100+t.getDate(),o=diff(easter(t.getFullYear()),t);return MOL.filter(m=>m.k==='obicaj'&&((m.x&&m.x(md))||(m.o&&o>=m.o[0]&&o<=m.o[1])||(m.id==='materice'&&feasts(t).some(f=>f===SP.det||f===SP.mat||f===SP.oci))||(m.id==='pomen'&&feasts(t).some(f=>/zadušnice/.test(f.n)))))}
+function troparFor(t){const md=[t.getMonth()+1,t.getDate()],o=diff(easter(t.getFullYear()),t);return MOL.find(m=>(m.f&&m.f.some(x=>x[0]===md[0]&&x[1]===md[1]))||(m.e&&o>=0&&o<=39))||(fastOn(t)&&o<0&&o>=-48?MOL.find(m=>m.id==='jefrem'):null)}
+let mk='sve',mcur='oce-nas',fz=1;try{fz=+localStorage.getItem('fz')||1}catch(e){}
+function renderMol(){document.querySelector('#mfil').innerHTML=MK.map(([k,n])=>`<button data-k="${k}" aria-pressed="${mk===k}">${n}</button>`).join('');
+document.querySelectorAll('#mfil button').forEach(b=>b.onclick=()=>{mk=b.dataset.k;const L=MOL.filter(m=>mk==='sve'||m.k===mk);if(!L.some(m=>m.id===mcur))mcur=L[0].id;renderMol()});
+document.querySelector('#mlist').innerHTML=MOL.filter(m=>mk==='sve'||m.k===mk).map(m=>`<li><button data-id="${m.id}" aria-current="${m.id===mcur}"><b>${esc(m.n)}</b><span>${MK.find(x=>x[0]===m.k)[1]}</span></button></li>`).join('');
+document.querySelectorAll('#mlist button').forEach(b=>b.onclick=()=>{mcur=b.dataset.id;renderMol();if(innerWidth<860)document.querySelector('#reader').scrollIntoView({block:'start',behavior:'smooth'})});
+const m=MOL.find(x=>x.id===mcur);const r=document.querySelector('#reader');r.style.setProperty('--fz',fz);
+r.innerHTML=`<div class="zz"><button class="btn speak" id="spk" style="margin-right:auto">▶ Čitaj naglas</button><span class="muted" style="font-size:14px">Slova</span><button class="icon" id="fzm" aria-label="Manja slova">A−</button><button class="icon" id="fzp" aria-label="Veća slova">A+</button></div><h3>${esc(m.n)}</h3><div class="when2">${esc(m.w)}</div><div class="txt ${m.k==='obicaj'?'say2':''}">${m.k==='obicaj'?m.t.split('\n').map(L=>{const q=esc(L).replace(/„([^“]+)“/g,'<q>$1</q>');const r=q.match(/^([^:]{2,30}):\s(.*)$/);return r?`<b>${r[1]}:</b> ${r[2]}`:q}).join('\n'):esc(m.t)}</div>${m.k==='obicaj'?'<p class="note">Običaji se razlikuju od kraja do kraja. Ovo su najčešći oblici.</p>':''}`;
+const setf=v=>{fz=Math.min(1.6,Math.max(.8,v));try{localStorage.setItem('fz',fz)}catch(e){}r.style.setProperty('--fz',fz)};
+document.querySelector('#spk').onclick=()=>speakText(m.n+'. '+m.t.replace(/\(triput\)/g,''),document.querySelector('#spk'));document.querySelector('#fzm').onclick=()=>setf(fz-.1);document.querySelector('#fzp').onclick=()=>setf(fz+.1)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-mol]');if(a){mcur=a.dataset.mol;mk='sve';renderMol()}});
+
+const SLAVE=[[1,9,'Sv. Stefan','Stevanjdan'],[1,20,'Sv. Jovan Krstitelj','Jovanjdan'],[1,27,'Sveti Sava','Savindan'],[1,31,'Sv. Atanasije','Tanasijevdan'],[2,14,'Sv. Trifun','Trifundan'],[2,23,'Sv. Haralampije',''],[5,6,'Sv. Georgije','Đurđevdan'],[5,12,'Sv. Vasilije Ostroški',''],[5,22,'Sv. Nikola letnji','Prenos moštiju'],[6,28,'Sv. knez Lazar','Vidovdan'],[7,7,'Rođenje Sv. Jovana','Ivanjdan'],[7,12,'Sv. Petar i Pavle','Petrovdan'],[7,26,'Sv. arhangel Gavrilo','Letnji Aranđelovdan'],[8,2,'Sv. Ilija','Ilindan'],[8,9,'Sv. Pantelejmon',''],[8,28,'Velika Gospojina','Uspenje Bogorodice'],[9,21,'Mala Gospojina','Rođenje Bogorodice'],[10,19,'Sv. Toma','Tomindan'],[10,27,'Sveta Petka','Petkovdan'],[10,31,'Sv. Luka','Lučindan'],[11,8,'Sv. Dimitrije','Mitrovdan'],[11,14,'Sv. Kozma i Damjan','Vračevi'],[11,16,'Sv. Georgije','Đurđic'],[11,21,'Sv. arhangel Mihailo','Aranđelovdan'],[11,24,'Sv. Stefan Dečanski','Mratindan'],[11,26,'Sv. Jovan Zlatousti','Zlatoustov dan'],[12,4,'Vavedenje','Vavedenje Bogorodice'],[12,13,'Sv. Andrej','Andrijevdan'],[12,19,'Sv. Nikola','Nikoljdan']];
+const nextOn=(m,d)=>{let t=D(TODAY.getFullYear(),m-1,d);if(t<TODAY)t=D(TODAY.getFullYear()+1,m-1,d);return t};
+const slavaPosna=t=>{const f=fastOn(t);return f&&f.l!=='sir'};
+
+/* grandpa */
+function deda(sz){return `<svg viewBox="0 0 200 200" width="${sz||''}" aria-label="Deda u šajkači" role="img">
+<path d="M28 200c4-44 34-64 72-64s68 20 72 64z" fill="#7a4a2a"/><path d="M78 140l22 30 22-30z" fill="#f1e7d8"/><path d="M72 142l-16 58h22zM128 142l16 58h-22z" fill="#5c361d"/>
+<circle cx="100" cy="128" r="2.5" fill="#c9a24b"/><circle cx="100" cy="148" r="2.5" fill="#c9a24b"/><circle cx="100" cy="168" r="2.5" fill="#c9a24b"/>
+<rect x="88" y="118" width="24" height="20" fill="#e2b48f"/>
+<ellipse cx="100" cy="92" rx="40" ry="44" fill="#f0c6a2"/><ellipse cx="60" cy="96" rx="8" ry="11" fill="#e8b892"/><ellipse cx="140" cy="96" rx="8" ry="11" fill="#e8b892"/>
+<circle cx="76" cy="104" r="8" fill="#e98f7c" opacity=".45"/><circle cx="124" cy="104" r="8" fill="#e98f7c" opacity=".45"/>
+<path d="M76 88q8-7 16 0M108 88q8-7 16 0" stroke="#3b2a20" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M72 78q10-6 20-2M108 76q10-4 20 2" stroke="#e9e4dc" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path d="M100 90q-8 14-2 20q6 2 8-2" fill="#e8a987"/>
+<path d="M100 112c-14-6-34-4-42 10c12-2 22 2 30 0q8-2 12-6q4 4 12 6c8 2 18-2 30 0c-8-14-28-16-42-10z" fill="#f4f1ec"/>
+<path d="M90 124q10 6 20 0" stroke="#8a3c2c" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M56 62c0-18 20-28 44-28s44 10 44 28l-4 8H60z" fill="#4a4a3c"/><path d="M84 38q16 10 32 0" stroke="#33332a" stroke-width="5" fill="none"/>
+<rect x="58" y="62" width="84" height="10" rx="3" fill="#3a3a2f"/><circle cx="100" cy="52" r="4" fill="#c1272d"/>
+</svg>`}
+
+function baba(sz){return `<svg viewBox="0 0 200 200" width="${sz||''}" aria-label="Baba u marami" role="img">
+<path d="M30 200c4-44 32-66 70-66s66 22 70 66z" fill="#2f4a6b"/><path d="M70 150h60l8 50H62z" fill="#e9dcc6"/><path d="M70 150h60l2 8H68z" fill="#c9b79a"/>
+<g fill="#b3121f" opacity=".7"><circle cx="84" cy="172" r="3"/><circle cx="100" cy="182" r="3"/><circle cx="116" cy="172" r="3"/></g>
+<rect x="88" y="118" width="24" height="20" fill="#e2b48f"/>
+<ellipse cx="100" cy="96" rx="36" ry="40" fill="#f0c6a2"/>
+<circle cx="78" cy="108" r="8" fill="#e98f7c" opacity=".5"/><circle cx="122" cy="108" r="8" fill="#e98f7c" opacity=".5"/>
+<path d="M80 96q7-6 14 0M106 96q7-6 14 0" stroke="#3b2a20" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M100 98q-5 10-1 14q5 1 6-2" fill="#e8a987"/>
+<path d="M88 120q12 9 24 0" stroke="#8a3c2c" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M58 104c-6-40 12-70 42-70s48 30 42 70c-4-26-14-44-42-44s-38 18-42 44z" fill="#7b1e2a"/>
+<path d="M58 104c2 18 10 30 22 38l-6 10c-14-8-20-26-16-48zM142 104c-2 18-10 30-22 38l6 10c14-8 20-26 16-48z" fill="#7b1e2a"/>
+<path d="M94 134l6 10 6-10z" fill="#5e1520"/>
+<g fill="#f3d27a"><circle cx="80" cy="50" r="3"/><circle cx="100" cy="42" r="3"/><circle cx="120" cy="50" r="3"/><circle cx="68" cy="72" r="3"/><circle cx="132" cy="72" r="3"/></g>
+<path d="M74 66q26-10 52 0" stroke="#d8d4cc" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>`}
+function par(){return `<svg viewBox="10 30 380 200" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Baba Jelica i deda Ivan na klupi" style="width:100%;height:100%">
+<rect x="0" y="196" width="400" height="34" fill="color-mix(in srgb,var(--gold) 22%,transparent)"/>
+<g transform="translate(18 16) scale(.98)">${baba().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>
+<g transform="translate(186 6) scale(1.04)">${deda().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>
+<rect x="20" y="198" width="360" height="10" rx="3" fill="#8a5a33"/><rect x="40" y="208" width="10" height="22" fill="#6d4627"/><rect x="350" y="208" width="10" height="22" fill="#6d4627"/>
+</svg>`}
+function river(){return `<svg viewBox="0 0 400 240" role="img" aria-label="Most na Drini, ilustracija">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6f2"/><stop offset="1" stop-color="#f6efe2"/></linearGradient><linearGradient id="dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a8f"/><stop offset="1" stop-color="#17675f"/></linearGradient></defs>
+<rect width="400" height="240" fill="url(#sk)"/>
+<path d="M0 120 60 70 120 100 190 50 260 95 330 60 400 92V170H0z" fill="#8fae86"/>
+<path d="M0 140 80 104 150 128 230 96 300 124 400 106V180H0z" fill="#5f8a5a"/>
+<rect y="168" width="400" height="72" fill="url(#dr)"/>
+<path d="M10 150h380v14H10z" fill="#e8dcc4"/><path d="M10 150h380v4H10z" fill="#d2c3a6"/>
+${Array.from({length:12},(_,i)=>{const x=10+i*380/11;return `<rect x="${x-5}" y="160" width="10" height="52" fill="#d9caac"/>`}).join('')}
+${Array.from({length:11},(_,i)=>{const x=15+i*380/11,w=380/11-10;return `<path d="M${x} 214 v-34 a${w/2} ${w/2} 0 0 1 ${w} 0 v34z" fill="url(#dr)" opacity=".95"/><path d="M${x} 180 a${w/2} ${w/2} 0 0 1 ${w} 0" stroke="#bfae8d" stroke-width="2" fill="none"/>`}).join('')}
+<g fill="#ffffff" opacity=".5">${[[40,226],[150,220],[260,228],[330,218]].map(([x,y])=>`<rect x="${x}" y="${y}" width="40" height="2" rx="1"/>`).join('')}</g>
+<text x="16" y="28" font-family="Cormorant Garamond,serif" font-weight="700" font-size="20" fill="#1d1612">Drina kod Višegrada</text>
+</svg>`}
+/* ---- žitija ---- */
+const ZIT={
+'1-2':['СВ. ИГЊАТИЈЕ','j','Sv. Ignjatije Bogonosac','Episkop antiohijski i učenik apostola Jovana. Predanje kaže da je baš on bio dete koje je Hristos uzeo u naručje, pa ga zovu Bogonosac. Za veru je bačen zverima u Rimu, oko 107. godine.'],
+'1-9':['СВ. СТЕФАН','m','Sv. arhiđakon Stefan','Jedan od sedmorice prvih đakona jerusalimske crkve. Zbog propovedi o Hristu kamenovan je van grada i tako postao prvi hrišćanski mučenik. Umirući se molio za one koji su ga kamenovali.'],
+'1-14':['СВ. ВАСИЛИЈЕ','j','Sv. Vasilije Veliki','Arhiepiskop Kesarije Kapadokijske u 4. veku. Podigao je bolnice i prihvatilišta za siromašne, a napisao je liturgiju koja se po njemu zove i služi se nekoliko puta godišnje.'],
+'1-20':['СВ. ЈОВАН','p','Sv. Jovan Krstitelj','Preteča Gospodnji. Propovedao je pokajanje u pustinji i krstio Hrista u reci Jordanu. Pogubljen je po naredbi cara Iroda, jer ga je javno izobličavao.'],
+'1-27':['СВ. САВА','j','Sveti Sava','Rastko Nemanjić, najmlađi sin Stefana Nemanje. Kao mladić je otišao na Svetu Goru i sa ocem podigao Hilandar. Godine 1219. postao je prvi arhiepiskop samostalne srpske crkve. Upokojio se 1236. u Trnovu, a Sinan-paša je 1594. spalio njegove mošti na Vračaru.'],
+'1-31':['СВ. АТАНАСИЈЕ','j','Sv. Atanasije Veliki','Arhiepiskop aleksandrijski u 4. veku i veliki branilac vere da je Hristos pravi Bog. Zbog toga je pet puta proterivan iz svog grada.'],
+'2-14':['СВ. ТРИФУН','m','Sv. mučenik Trifun','Od detinjstva je čuvao guske i isceljivao bolesne. Postradao je za Hrista oko 250. godine. Narod ga slavi kao zaštitnika vinograda.'],
+'2-23':['СВ. ХАРАЛАМПИЈЕ','j','Sv. sveštenomučenik Haralampije','Episkop u Maloj Aziji koji je za veru postradao u dubokoj starosti, oko 202. godine. Narod mu se molio za zaštitu od kuge i bolesti.'],
+'5-6':['СВ. ГЕОРГИЈЕ','r','Sv. velikomučenik Georgije','Rimski vojnik koji se u vreme cara Dioklecijana nije odrekao Hrista, pa je mučen i posečen oko 303. godine. Na ikonama je na belom konju kako kopljem ubija aždaju.'],
+'5-12':['СВ. ВАСИЛИЈЕ','j','Sv. Vasilije Ostroški','Rođen u Popovom polju u Hercegovini, bio je episkop zahumski u teškim vremenima. Osnovao je manastir Ostrog, gde mu i danas počivaju mošti. Njemu dolaze da se mole ljudi svih vera.'],
+'5-22':['СВ. НИКОЛАЈ','j','Prenos moštiju Sv. Nikole','Mošti Sv. Nikole prenete su 1087. iz Mira likijskih u italijanski grad Bari, gde se i danas čuvaju.'],
+'5-24':['СВ. КИРИЛО','a','Sv. Kirilo i Metodije','Braća iz Soluna, slovenski prosvetitelji iz 9. veka. Sastavili su prvo slovensko pismo i preveli bogoslužbene knjige, da Sloveni mogu da se mole na svom jeziku.'],
+'6-28':['СВ. КНЕЗ ЛАЗАР','k','Sv. knez Lazar','Vladar Srbije koji je poginuo u Kosovskoj bici 1389. godine, sa mnogo vojnika. Podigao je manastir Ravanicu, gde mu počivaju mošti. Narod pamti njegov izbor carstva nebeskog.'],
+'7-12':['СВ. ПЕТАР','a','Sv. apostoli Petar i Pavle','Petar je bio ribar i prvi među apostolima. Pavle je progonio hrišćane dok mu se Hristos nije javio na putu za Damask. Obojica su postradala u Rimu u vreme cara Nerona.'],
+'7-26':['СВ. АРХ. ГАВРИЛО','g','Sabor Sv. arhangela Gavrila','Arhangel Gavrilo je blagovesnik: on je javio Bogorodici da će roditi Sina Božijeg, i Zahariji rođenje Jovana Krstitelja.'],
+'8-2':['СВ. ИЛИЈА','p','Sv. prorok Ilija','Starozavetni prorok koji je izobličavao cara Ahava. Po njegovoj molitvi nije bilo kiše tri i po godine. Živ je uznet na nebo u ognjenim kolima, pa ga narod zove gromovnikom.'],
+'8-9':['СВ. ПАНТЕЛЕЈМОН','l','Sv. velikomučenik Pantelejmon','Lekar iz Nikomidije koji je lečio besplatno. Postradao je za Hrista 305. godine. Zaštitnik je lekara i bolesnih.'],
+'9-11':['СВ. ЈОВАН','p','Usekovanje glave Sv. Jovana','Dan stradanja Sv. Jovana Krstitelja, kome je Irod odrubio glavu na zahtev Irodijade. Zato je to strogi posni dan.'],
+'10-19':['СВ. ТОМА','a','Sv. apostol Toma','Nije poverovao u Vaskrsenje dok ne dodirne Hristove rane, a onda je rekao: „Gospod moj i Bog moj!“ Propovedao je sve do Indije.'],
+'10-27':['СВ. ПЕТКА','n','Prepodobna mati Paraskeva','Sveta Petka rođena je u 11. veku u Trakiji. Ceo život je provela u postu i molitvi u pustinji. Njene mošti su danas u Jašiju u Rumuniji, a u Beogradu na Kalemegdanu je njena crkvica sa izvorom.'],
+'10-31':['СВ. ЛУКА','a','Sv. apostol i jevanđelist Luka','Lekar po zanimanju. Napisao je Jevanđelje po Luki i Dela apostolska, a po predanju je naslikao prve ikone Bogorodice.'],
+'11-8':['СВ. ДИМИТРИЈЕ','r','Sv. velikomučenik Dimitrije','Vojvoda iz Soluna koji je postradao za Hrista oko 306. godine. Njegove mošti u Solunu vekovima privlače vernike.'],
+'11-14':['СВ. КОЗМА','l','Sv. Kozma i Damjan','Braća lekari koji nisu uzimali novac za lečenje, pa ih zovu bezmeznici, a narod Vračevi. Zaštitnici su lekara i bolesnih.'],
+'11-16':['СВ. ГЕОРГИЈЕ','r','Đurđic','Spomen na osvećenje hrama Sv. Georgija u Lidi, gde su prenete njegove mošti.'],
+'11-21':['СВ. АРХ. МИХАИЛО','g','Sv. arhangel Mihailo','Arhistratig, vođa nebeske vojske, koji je pobedio pale anđele. Na ikonama je sa mačem u ruci.'],
+'11-24':['СВ. СТЕФАН','k','Sv. Stefan Dečanski','Srpski kralj i otac cara Dušana. Kao mladić je po naredbi oca oslepljen, a po predanju mu je vid vratio Sv. Nikola. Podigao je manastir Visoki Dečani, gde mu i danas počivaju mošti.'],
+'11-26':['СВ. ЈОВАН','j','Sv. Jovan Zlatousti','Arhiepiskop carigradski s kraja 4. veka, najveći propovednik crkve, pa ga zovu Zlatousti. Njegova liturgija služi se skoro svake nedelje.'],
+'12-13':['СВ. АНДРЕЈ','a','Sv. apostol Andrej Prvozvani','Brat apostola Petra i prvi koga je Hristos pozvao. Raspet je u Patri na krstu u obliku slova X.'],
+'12-17':['СВ. ВАРВАРА','m','Sv. velikomučenica Varvara','Devojka koju je otac neznabožac zatvorio u kulu. Kad je postala hrišćanka, otac ju je predao na mučenje.'],
+'12-19':['СВ. НИКОЛАЈ','j','Sv. Nikola Mirlikijski','Arhiepiskop Mira likijskih u 4. veku. Tajno je pomagao siromašne, a predanje kaže da je noću ubacio tri kese zlata za miraz trima devojkama. Zaštitnik je putnika, mornara i dece.'],
+'12-25':['СВ. СПИРИДОН','j','Sv. Spiridon Trimituntski','Bio je pastir na Kipru, a postao je episkop i ostao skroman. Učestvovao je na Prvom vaseljenskom saboru. Mošti mu počivaju na Krfu.']};
+function ikona(cyr,tp){const C={j:['#f2efe6','#6b4b2a'],m:['#b3241e','#5a3a2a'],r:['#b3241e','#3b2a20'],a:['#2e5e9e','#c8502e'],p:['#7a5a2c','#3b2a20'],l:['#3f7a4f','#6b4b2a'],n:['#4a3326','#2a1d16'],k:['#9b1b22','#3b2a20'],g:['#b3241e','#2e5e9e']}[tp]||['#2e5e9e','#6b4b2a'];
+const beard={j:'<path d="M48 58q12 26 24 0q-2 14-12 18q-10-4-12-18z" fill="#eee"/>',p:'<path d="M47 56q13 30 26 0q-3 18-13 22q-10-4-13-22z" fill="#5a4030"/>',a:'<path d="M49 58q11 20 22 0q-2 12-11 14q-9-2-11-14z" fill="#9a9a95"/>',k:'<path d="M49 58q11 20 22 0q-2 12-11 14q-9-2-11-14z" fill="#6b4b2a"/>',l:'',r:'',m:'',n:'',g:''}[tp];
+const hair=(tp==='n')?'<path d="M40 50q0-26 20-26t20 26v22q-20 8-40 0z" fill="'+C[0]+'"/>':`<path d="M44 46q0-18 16-18t16 18q-4-8-16-8t-16 8z" fill="${tp==='g'?'#c58b3a':tp==='m'||tp==='l'||tp==='r'?'#5a3a24':'#ddd'}"/>`;
+const wings=tp==='g'?'<path d="M30 70q-20-30 6-46q4 26 14 34zM90 70q20-30-6-46q-4 26-14 34z" fill="#d7a73b" stroke="#a3781c"/>':'';
+const robe=tp==='j'?`<path d="M28 150q2-60 32-66q30 6 32 66z" fill="#7d2b25"/><path d="M40 92l20 50 20-50-6 4-14 32-14-32z" fill="${C[0]}"/><g fill="#1d1612"><path d="M57 108h6v4h-6zM59 106h2v8h-2z"/><path d="M57 124h6v4h-6zM59 122h2v8h-2z"/></g>`:tp==='r'?`<path d="M28 150q2-60 32-66q30 6 32 66z" fill="#8c8f96"/><path d="M28 150q2-60 32-66l-8 66z" fill="${C[0]}"/><path d="M86 40l-6 110" stroke="#5a3a24" stroke-width="3"/><path d="M86 34l3 8h-6z" fill="#c9c9c9"/>`:tp==='k'?`<path d="M28 150q2-60 32-66q30 6 32 66z" fill="${C[0]}"/><path d="M50 92h20v58H50z" fill="#d7a73b" opacity=".5"/><path d="M46 30l4-8 5 6 5-8 5 8 5-6 4 8z" fill="#d7a73b"/>`:`<path d="M28 150q2-60 32-66q30 6 32 66z" fill="${C[0]}"/><path d="M60 84q-24 10-26 66h18q0-40 8-66z" fill="${C[1]}" opacity=".85"/>`;
+const hand=tp==='m'?'<path d="M66 104v16M60 110h12" stroke="#d7a73b" stroke-width="3"/>':tp==='a'||tp==='p'?'<rect x="62" y="102" width="16" height="22" rx="2" fill="#efe3c6" stroke="#8a6a3a"/>':tp==='g'?'<path d="M66 96l18 -34" stroke="#c9c9c9" stroke-width="3"/>':'';
+return `<svg viewBox="0 0 120 150" role="img" aria-label="Ikona: ${esc(cyr)}"><defs><linearGradient id="gold${tp}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c25e"/><stop offset="1" stop-color="#b88a26"/></linearGradient></defs>
+<rect width="120" height="150" fill="url(#gold${tp})"/><rect x="4" y="4" width="112" height="142" fill="none" stroke="#7d2b25" stroke-width="2"/>${wings}
+<circle cx="60" cy="50" r="27" fill="#f3d98a" stroke="#a3781c" stroke-width="1.5"/>${hair}
+<ellipse cx="60" cy="54" rx="13" ry="16" fill="#d9a77c"/><path d="M53 52h4M63 52h4" stroke="#3b2a20" stroke-width="1.8" stroke-linecap="round"/><path d="M60 54v6" stroke="#a6704c" stroke-width="1.4"/>${beard}${robe}${hand}
+<text x="60" y="16" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" font-weight="700" fill="#9b1b22">${esc(cyr)}</text></svg>`}
+function zitBox(t){return zitOnly(t)+citBox(t)}
+function zitOnly(t){const z=ZIT[(t.getMonth()+1)+'-'+t.getDate()];if(!z)return'';return `<div class="zit">${ikona(z[0],z[1])}<div><b>${esc(z[2])}</b><p>${esc(z[3])}</p></div></div>`}
+
+/* ---- slave rodbine ---- */
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ROD=lsGet('rod',[]);
+const slName=i=>SLAVE[i][3]||SLAVE[i][2];
+function renderRod(){const sel=document.querySelector('#rsl');if(!sel.options.length)sel.innerHTML=SLAVE.map((s,i)=>`<option value="${i}" ${i===28?'selected':''}>${esc(slName(i))}, ${s[1]}. ${MG[s[0]-1]}</option>`).join('');
+const names=['Mirko','Gorica','Dobrinko','Anđelka','Ljubinko','Zorica','Milica','Vladimir','Ivan','Danica','Miloš'];
+document.querySelector('#rquick').innerHTML='<span class="muted" style="font-size:14px;align-self:center">Brzo iz loze:</span>'+names.map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('');
+document.querySelectorAll('#rquick button').forEach(b=>b.onclick=()=>{document.querySelector('#rname').value=b.dataset.n;document.querySelector('#rname').focus()});
+const L=ROD.map((r,i)=>({...r,i,t:nextOn(SLAVE[r.s][0],SLAVE[r.s][1])})).sort((a,b)=>a.t-b.t);
+document.querySelector('#rlist').innerHTML=L.length?L.map(r=>{const n=diff(TODAY,r.t);return`<li><span class="d">${fmt(r.t).replace(/ \S+$/,m=>' '+MS[r.t.getMonth()])}</span><span><b>${esc(r.n)}</b> <span class="x">· ${esc(slName(r.s))}</span></span><span style="display:flex;align-items:center;gap:4px"><span class="x">${n===0?'danas':n===1?'sutra':'za '+dani(n)}</span><button class="del" data-i="${r.i}" aria-label="Obriši ${esc(r.n)}">×</button></span></li>`}).join(''):'<li style="display:block;color:var(--mute)">Još nikog nema na spisku. Upiši prvo ime gore.</li>';
+document.querySelectorAll('#rlist .del').forEach(b=>b.onclick=()=>{ROD.splice(+b.dataset.i,1);lsSet('rod',ROD);renderRod();renderRem()})}
+document.querySelector('#rform').addEventListener('submit',e=>{e.preventDefault();const n=document.querySelector('#rname').value.trim();if(!n)return;ROD.push({n,s:+document.querySelector('#rsl').value});lsSet('rod',ROD);document.querySelector('#rname').value='';renderRod();renderRem()});
+
+/* ---- pomeni ---- */
+let POK=lsGet('pok',[{n:'Jelica Masal',fix:1},{n:'Ivan Masal',fix:1}]);
+const addM=(t,m)=>{const r=new Date(t.getFullYear(),t.getMonth()+m,t.getDate(),12);return r};
+function pomeni(p){if(!p.d)return[];const d0=new Date(p.d+'T12:00:00');if(isNaN(d0))return[];const L=[[add(d0,39),'četrdesetnica'],[addM(d0,6),'polugodišnji pomen']];
+for(let y=1;y<=60;y++)L.push([addM(d0,12*y),y===1?'godišnji pomen':y+'. godišnjica']);return L.filter(([t])=>t>=TODAY)}
+function zadusnice(n){const R=[];for(let i=0;i<400&&R.length<n;i++){const t=add(TODAY,i);const z=feasts(t).find(f=>/zadušnice/.test(f.n));if(z)R.push([t,z])}return R}
+function renderPom(){document.querySelector('#pokl').innerHTML=POK.map((p,i)=>{const nx=pomeni(p)[0];return`<div class="pk"><b>${esc(p.n)}</b><span style="display:flex;gap:6px;align-items:center"><input type="date" data-i="${i}" value="${esc(p.d||'')}" aria-label="Datum upokojenja: ${esc(p.n)}">${p.fix?'':`<button class="del" data-i="${i}" aria-label="Obriši" style="border:0;background:none;font-size:20px;cursor:pointer;color:var(--mute)">×</button>`}</span><span class="pd">${p.d?(nx?`Sledeće: ${nx[1]}, ${DN[nx[0].getDay()]} ${fmt(nx[0])} ${nx[0].getFullYear()}.`:''):'Upiši datum upokojenja za pomene. Bez njega ostaju zadušnice.'}</span></div>`}).join('');
+document.querySelectorAll('#pokl input[type=date]').forEach(inp=>inp.onchange=()=>{POK[+inp.dataset.i].d=inp.value;lsSet('pok',POK);renderPom();renderRem()});
+document.querySelectorAll('#pokl .del').forEach(b=>b.onclick=()=>{POK.splice(+b.dataset.i,1);lsSet('pok',POK);renderPom();renderRem()});
+document.querySelector('#zadl').innerHTML=zadusnice(3).map(([t,z])=>`<li><span class="d">${t.getDate()}. ${MS[t.getMonth()]}</span><span>${esc(z.n)}</span><span class="x">${DN[t.getDay()]}, ${t.getFullYear()}.</span></li>`).join('');
+const imena=POK.map(p=>p.n.split(' ')[0]);
+document.querySelector('#ced').innerHTML=`<div class="cr">✝</div><div style="text-align:center;font-size:17px;margin:4px 0 8px">Za pokoj duša</div>${imena.map(esc).join(', ')}<div style="text-align:center;font-size:17px;margin-top:8px">i svih naših predaka</div>`}
+document.querySelector('#pform').addEventListener('submit',e=>{e.preventDefault();const n=document.querySelector('#pname').value.trim();if(!n)return;POK.push({n});lsSet('pok',POK);document.querySelector('#pname').value='';renderPom();renderRem()});
+document.querySelector('#cedcopy').onclick=async()=>{const txt='Za pokoj duša: '+POK.map(p=>p.n.split(' ')[0]).join(', ');const m=document.querySelector('#cedmsg');try{await navigator.clipboard.writeText(txt);m.textContent='Kopirano.'}catch(e){m.textContent=txt}};
+
+/* ---- podsetnici ---- */
+const iso=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+function reminders(days){const out=[];const my=(()=>{try{return localStorage.getItem('slava')}catch(e){return null}})();
+for(let i=0;i<days;i++){const t=add(TODAY,i),tm=add(t,1),f=feasts(tm),fp=fastPeriod(tm);
+if(fp.cur&&key(fp.a)===key(tm))out.push([t,'Sutra počinje '+fp.n,'Do '+fp.g+' '+dani(diff(tm,fp.gd))+'.','post']);
+if(f.length&&f[0].r>=2)out.push([t,'Sutra je '+f[0].n,f[0].s||'','praznik']);
+const fl=fastOn(tm);if(fl&&fl.l==='strogo')out.push([t,'Sutra je strogi post',fl.n,'post']);
+const z=feasts(add(t,2)).find(x=>/zadušnice/.test(x.n));if(z)out.push([t,'Prekosutra su '+z.n.toLowerCase(),'Spremi žito, sveće i imena za pomen.','pomen']);
+if(my!==null&&my!==''){const s=SLAVE[+my],st=nextOn(s[0],s[1]);const dd=diff(t,st);if(dd===7||dd===1)out.push([t,(dd===1?'Sutra je naša slava, ':'Za nedelju dana je naša slava, ')+slName(+my),dd===7?'Vreme je za kupovinu i plan pripreme.':'Kolač, žito, sveća, vino. Srećna slava!','slava'])}
+ROD.forEach(r=>{const st=nextOn(SLAVE[r.s][0],SLAVE[r.s][1]);if(diff(t,st)===1)out.push([t,'Sutra slavi '+r.n,slName(r.s)+'. Ne zaboravi da čestitaš.','slava']);if(diff(t,st)===0)out.push([t,'Danas slavi '+r.n,'Srećna slava! '+slName(r.s)+'.','slava'])});
+POK.forEach(p=>pomeni(p).forEach(([pt,nm])=>{if(diff(t,pt)===2)out.push([t,'Za dva dana: '+nm,p.n+'. Bog da prosti.','pomen'])}))}
+return out}
+function renderRem(){const R=reminders(30),el=document.querySelector('#rem');const ts=ROD.filter(r=>{const st=nextOn(SLAVE[r.s][0],SLAVE[r.s][1]);return diff(TODAY,st)===0});
+const sup='Notification' in window&&'serviceWorker' in navigator;let perm=sup?Notification.permission:'none';
+el.innerHTML=`<h3 style="font-size:22px">Podsetnici</h3>${ts.length?`<div class="today-sl">Danas slave: ${ts.map(r=>esc(r.n)+' ('+esc(slName(r.s))+')').join(', ')}</div>`:''}
+<ul class="rlist">${R.slice(0,6).map(([t,a,b])=>`<li><span class="d">${diff(TODAY,t)===0?'danas':t.getDate()+'. '+MS[t.getMonth()]}</span><span>${esc(a)}${b?`<br><span class="x" style="white-space:normal">${esc(b)}</span>`:''}</span><span></span></li>`).join('')||'<li style="display:block;color:var(--mute)">Nema podsetnika u narednih mesec dana.</li>'}</ul>
+<div class="jrow">${sup?(perm==='granted'?'<span class="chip l-ulje"><i></i>Obaveštenja su uključena</span>':`<button class="btn pri" id="notif">Uključi obaveštenja</button>`):''}<span class="muted" style="font-size:14px">${sup?(perm==='granted'?'Javljamo dan ranije: post, praznik, slave, pomeni.':'Telefon javlja dan ranije.'):'Obaveštenja rade kad aplikaciju instaliraš na telefon.'}</span></div>`;
+const b=document.querySelector('#notif');if(b)b.onclick=async()=>{try{const r=await Notification.requestPermission();if(r==='granted')await syncRem(true)}catch(e){}renderRem()};
+if(sup&&perm==='granted')syncRem(false)}
+async function syncRem(first){try{const reg=await navigator.serviceWorker.ready;const list=reminders(60).map(([t,a,b,k])=>({date:iso(t),title:a,body:b,tag:k+iso(t)+a}));
+const c=await caches.open('cs-rem');await c.put('rem.json',new Response(JSON.stringify(list),{headers:{'content-type':'application/json'}}));
+if('periodicSync' in reg){try{await reg.periodicSync.register('cs-daily',{minInterval:12*3600*1000})}catch(e){}}
+const shown=await c.match('shown.json').then(r=>r?r.json():{}).catch(()=>({}));const td=iso(TODAY);
+const todays=list.filter(x=>x.date===td&&!shown[x.tag]);for(const x of todays){await reg.showNotification(x.title,{body:x.body,tag:x.tag,icon:'icons/icon-192.png',badge:'icons/icon-192.png'});shown[x.tag]=1}
+if(first&&!todays.length)await reg.showNotification('Vardištanski kalendar',{body:'Obaveštenja su uključena. Javljamo dan ranije za post, praznike, slave i pomene.',icon:'icons/icon-192.png'});
+await c.put('shown.json',new Response(JSON.stringify(shown)))}catch(e){}}
+
+/* ---- čitanja ---- */
+const CIT={'1-7':['Gal 4:4-7','Mt 2:1-12'],'1-14':['Kol 2:8-12','Lk 2:20-21, 40-52'],'1-19':['Tit 2:11-14; 3:4-7','Mt 3:13-17'],'1-20':['Dela 19:1-8','Jn 1:29-34'],'2-15':['Jev 7:7-17','Lk 2:22-40'],'4-7':['Jev 2:11-18','Lk 1:24-38'],'5-6':['Dela 12:1-11','Jn 15:17-16:2'],'7-12':['2 Kor 11:21-12:9','Mt 16:13-19'],'8-19':['2 Pt 1:10-19','Mt 17:1-9'],'8-28':['Fil 2:5-11','Lk 10:38-42; 11:27-28'],'9-21':['Fil 2:5-11','Lk 10:38-42; 11:27-28'],'9-27':['1 Kor 1:18-24','Jn 19:6-35 (izabrani stihovi)'],'11-8':['2 Tim 2:1-10','Jn 15:17-16:2'],'11-21':['Jev 2:2-10','Lk 10:16-21'],'12-4':['Jev 9:1-7','Lk 10:38-42; 11:27-28'],'12-19':['Jev 13:17-21','Lk 6:17-23'],
+'e-8':['Jev 12:28-13:8','Jn 11:1-45'],'e-7':['Fil 4:4-9','Jn 12:1-18'],'e0':['Dela 1:1-8','Jn 1:1-17'],'e39':['Dela 1:1-12','Lk 24:36-53'],'e49':['Dela 2:1-11','Jn 7:37-52; 8:12']};
+function citFor(t){const o=diff(easter(t.getFullYear()),t);return CIT['e'+o]||CIT[(t.getMonth()+1)+'-'+t.getDate()]}
+function citBox(t){const c=citFor(t);return c?`<div class="cit"><b>Čitanje na liturgiji</b><br>Apostol: ${esc(c[0])} · Jevanđelje: ${esc(c[1])}</div>`:''}
+
+/* ---- naglas ---- */
+function speakText(txt,btn){const S=window.speechSynthesis;if(!S){btn.textContent='Telefon ne podržava čitanje';return}
+if(S.speaking){S.cancel();btn.textContent='▶ Čitaj naglas';return}
+const u=new SpeechSynthesisUtterance(txt);const vs=S.getVoices();const v=vs.find(x=>/^sr/i.test(x.lang))||vs.find(x=>/^(hr|bs)/i.test(x.lang));
+if(v){u.voice=v;u.lang=v.lang}else u.lang='sr-RS';u.rate=.9;u.onend=()=>{btn.textContent='▶ Čitaj naglas'};btn.textContent='■ Zaustavi';
+try{S.speak(u)}catch(e){btn.textContent='Čitanje nije uspelo'}
+if(!v)setTimeout(()=>{if(!S.speaking){btn.textContent='Nema srpskog glasa na telefonu'}},1500)}
+
+/* ---- pravilo i brojanica ---- */
+const PRL=[['j','Jutarnja molitva','Care nebeski, Sveti Bože, Oče naš, Verujem','verujem'],['o','Molitva pred jelom','Oči svih u Tebe, Gospode…','pred-jelo'],['v','Večernja molitva','pred spavanje, i Bogorodice Djevo','vece']];
+let PR=lsGet('pravilo',{});
+function renderPrav(){const td=iso(TODAY),d=PR[td]||{};
+document.querySelector('#prl').innerHTML=PRL.map(([k,n,x,id])=>`<li><label><input type="checkbox" data-k="${k}" ${d[k]?'checked':''}><span>${n}<br><span class="x" style="font-size:14px;color:var(--mute)">${esc(x)}</span></span><a href="#molitve" data-mol="${id}" style="color:var(--red);font-weight:600;font-size:14px">tekst</a></label></li>`).join('');
+document.querySelectorAll('#prl input').forEach(c=>c.onchange=()=>{const o=PR[td]||{};o[c.dataset.k]=c.checked?1:0;PR[td]=o;lsSet('pravilo',PR);renderPrav()});
+const sc=t=>{const o=PR[iso(t)]||{};return(o.j?1:0)+(o.o?1:0)+(o.v?1:0)};
+let st=0;for(let i=sc(TODAY)?0:1;i<400;i++){if(sc(add(TODAY,-i)))st++;else break}
+document.querySelector('#strk').textContent=st;
+const wk=[];for(let i=6;i>=0;i--){const t=add(TODAY,-i),n=sc(t);wk.push(`<div>${['ned','pon','uto','sre','čet','pet','sub'][t.getDay()]}<i class="${n===3?'f':n?'h':''}" title="${n} od 3"></i></div>`)}
+document.querySelector('#pweek').innerHTML=wk.join('')}
+let BC=0,BT=lsGet('bt',33);
+function renderBro(){const r=78,C=2*Math.PI*r,fr=Math.min(BC/BT,1);
+const beads=Array.from({length:Math.min(BT,50)},(_,i)=>{const a=i/Math.min(BT,50)*2*Math.PI-Math.PI/2;return`<circle cx="${90+r*Math.cos(a)}" cy="${90+r*Math.sin(a)}" r="${BT>50?3:4.5}" fill="${i<Math.round(fr*Math.min(BT,50))?'var(--red)':'var(--line)'}"/>`}).join('');
+document.querySelector('#beadsvg').innerHTML=`<circle cx="90" cy="90" r="64" fill="var(--soft)"/>${beads}<path d="M90 4v10M85 8h10" stroke="var(--red)" stroke-width="2.5"/>`;
+document.querySelector('#bcnt').innerHTML=`${BC}<small>${BC>=BT?'završeno, slava Bogu':'od '+BT}</small>`;
+document.querySelector('#btg').innerHTML=[33,50,100].map(n=>`<button data-n="${n}" aria-pressed="${BT===n}">${n}</button>`).join('');
+document.querySelectorAll('#btg button').forEach(b=>b.onclick=()=>{BT=+b.dataset.n;lsSet('bt',BT);BC=0;renderBro()})}
+document.querySelector('#bead').onclick=()=>{if(BC>=BT)BC=0;BC++;try{navigator.vibrate&&navigator.vibrate(BC%10===0||BC===BT?60:12)}catch(e){}renderBro()};
+document.querySelector('#breset').onclick=()=>{BC=0;renderBro()};
+
+/* ---- .ics i štampa ---- */
+let ICY=TODAY.getFullYear()+(TODAY.getMonth()===11?1:0);
+const ymd=t=>iso(t).replace(/-/g,'');
+const icsEsc=x=>String(x).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+function buildICS(y){const E=[];const ev=(t,sum,desc,uid,days)=>E.push(['BEGIN:VEVENT','UID:'+uid+'-'+ymd(t)+'@vardistanski-kalendar','DTSTAMP:'+ymd(TODAY)+'T000000Z','DTSTART;VALUE=DATE:'+ymd(t),'DTEND;VALUE=DATE:'+ymd(add(t,days||1)),'SUMMARY:'+icsEsc(sum),desc?'DESCRIPTION:'+icsEsc(desc):'','TRANSP:TRANSPARENT','END:VEVENT'].filter(Boolean).join('\r\n'));
+for(let t=D(y,0,1);t.getFullYear()===y;t=add(t,1)){feasts(t).filter(f=>f.r>=2||/zadušnice/.test(f.n)).forEach((f,i)=>ev(t,(f.r>=2?'✝ ':'')+f.n,(f.s?f.s+'. ':'')+(f.t||''),'f'+i))}
+const seen={};for(let t=D(y,0,1);t.getFullYear()===y;t=add(t,1)){const p=fastPeriod(t);if(p.cur&&!seen[key(p.a)]){seen[key(p.a)]=1;ev(t,p.n+(key(p.a)===key(t)?'':' (nastavak)'),'Do '+p.g+'. Detalji po danima u aplikaciji Vardištanski kalendar.','post',diff(t,p.b)+1)}}
+const my=(()=>{try{return localStorage.getItem('slava')}catch(e){return null}})();
+if(my){const s=SLAVE[+my];ev(D(y,s[0]-1,s[1]),'Naša slava: '+slName(+my),'Srećna slava!','myslava')}
+ROD.forEach((r,i)=>{const s=SLAVE[r.s];ev(D(y,s[0]-1,s[1]),'Slavi '+r.n+': '+slName(r.s),'Čestitaj!','rod'+i)});
+POK.forEach((p,i)=>pomeni(p).filter(([t])=>t.getFullYear()===y).forEach(([t,n])=>ev(t,'Pomen: '+p.n+' ('+n+')','Bog da prosti.','pom'+i)));
+return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vardištanski kalendar//SR','CALSCALE:GREGORIAN','X-WR-CALNAME:Vardištanski kalendar '+y,...E,'END:VCALENDAR'].join('\r\n')}
+function renderICS(){document.querySelector('#icsy').innerHTML=[TODAY.getFullYear(),TODAY.getFullYear()+1].map(y=>`<button data-y="${y}" aria-pressed="${ICY===y}">${y}.</button>`).join('');
+document.querySelectorAll('#icsy button').forEach(b=>b.onclick=()=>{ICY=+b.dataset.y;renderICS()})}
+document.querySelector('#icsbtn').onclick=()=>{try{const blob=new Blob([buildICS(ICY)],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vardistanski-kalendar-'+ICY+'.ics';document.body.appendChild(a);a.click();a.remove();
+document.querySelector('#icsmsg').textContent='Otvori preuzeti fajl i telefon nudi da doda događaje u kalendar. Ako se ništa ne desi, ovo radi u instaliranoj aplikaciji.'}catch(e){document.querySelector('#icsmsg').textContent='Preuzimanje nije uspelo na ovom uređaju.'}};
+function printYear(y){const cls={voda:'v',ulje:'u',riba:'b',strogo:'v',sir:'s'};let h=`<h1>Vardištanski kalendar ${y}.</h1><div style="font-size:11px;margin-bottom:10px">Pravoslavni kalendar · crveno: praznici · plavo: na vodi · zeleno: na ulju · tirkizno: riba · žuto: bez mesa · U spomen na babu Jelicu i deda Ivana Masal</div><div class="pgrid2">`;
+for(let m=0;m<12;m++){const off=(D(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();let rows='<tr>'+['P','U','S','Č','P','S','N'].map(x=>`<th>${x}</th>`).join('')+'</tr><tr>';for(let i=0;i<off;i++)rows+='<td></td>';const lst=[];
+for(let d=1;d<=n;d++){const t=D(y,m,d),r=topR(t),l=lvl(t);rows+=`<td class="${r>=2||t.getDay()===0?'r':''} ${cls[l]||''}">${d}</td>`;if((off+d)%7===0)rows+='</tr><tr>';feasts(t).filter(f=>f.r>=2).forEach(f=>lst.push(`<li>${d}. ${f.r>=3?'<b>'+esc(f.n)+'</b>':esc(f.n)}</li>`))}
+h+=`<div class="pmon"><h4>${MN[m]}</h4><table>${rows}</tr></table><ul>${lst.join('')}</ul></div>`}
+document.querySelector('#print').innerHTML=h+'</div>'}
+window.__printYear=printYear;window.__ics=buildICS;
+document.querySelector('#prbtn').onclick=()=>{printYear(ICY);try{window.print()}catch(e){}document.querySelector('#icsmsg').textContent='Ako se prozor za štampu ne otvori, štampa radi u instaliranoj aplikaciji ili iz pregledača na računaru.'};
+
+/* ---- crkve ---- */
+const CRK=[['Manastir Dobrun','kod Višegrada, na putu ka Vardištu','Srednjovekovni manastir iz 14. veka u klisuri reke Rzav, najbliži našem kraju.','Manastir Dobrun'],
+['Crkva Sv. cara Lazara i kosovskih mučenika','Andrićgrad, Višegrad','Crkva u Andrićgradu, na ušću Rzava u Drinu, blizu mosta.','Andrićgrad crkva Višegrad'],
+['Crkva Sv. Save u Drvengradu','Mokra Gora','Drvena crkva na Mećavniku, preko puta Vardišta.','Drvengrad crkva Svetog Save'],
+['Crkva Sv. Đorđa u Užicu','Užice, centar','Glavni hram u Užicu, u samom centru grada.','Crkva Svetog Đorđa Užice'],
+['Manastir Rača','kod Bajine Bašte','Na Drini, ispod Tare. Zadužbina kralja Dragutina, poznata po prepisivačkoj školi.','Manastir Rača Bajina Bašta'],
+['Manastir Mileševa','kod Prijepolja','Zadužbina kralja Vladislava, sa čuvenom freskom Beli anđeo. Tu su nekad počivale mošti Sv. Save.','Manastir Mileševa']];
+function renderCrk(){document.querySelector('#crk').innerHTML=CRK.map(([n,w,t,q])=>`<div class="panel"><b>${esc(n)}</b><span class="w">${esc(w)}</span><p>${esc(t)}</p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}">Otvori na mapi</a></div>`).join('')}
+
+/* views */
+function renderToday(){const t=TODAY,f=feasts(t),r=f.length?f[0].r:0,fs=fastOn(t),l=fs?fs.l:'mrsno';
+document.querySelector('#hdate').textContent=DN[t.getDay()]+', '+fmt(t);
+document.querySelector('#sheet').innerHTML=`<div class="head"><span>${DN[t.getDay()]}</span><span>${t.getFullYear()}.</span></div>
+<div class="num ${r>=2||t.getDay()===0?'red':''}">${t.getDate()}</div><div class="mon">${MN[t.getMonth()]}</div><div class="old">po starom kalendaru ${old(t)}</div>
+<svg class="orn" width="120" height="14" viewBox="0 0 120 14" aria-hidden="true"><path d="M0 7h48M72 7h48" stroke="currentColor"/><path d="M60 1l6 6-6 6-6-6z" fill="currentColor"/></svg>
+<div class="feast">${f.length?f.map((x,i)=>`<b class="${x.r>=2?'red':''}" style="${i?'font-size:21px':''}">${esc(x.n)}</b>${i===0&&x.s?`<span class="muted">${esc(x.s)}</span>`:''}${i===0&&x.t?`<p style="text-align:left;margin-top:10px">${esc(x.t)}</p>`:''}`).join(''):'<span class="muted">Danas nema velikog praznika.</span>'}</div>
+${zitBox(t)}
+${(()=>{const tr=troparFor(t);return tr?`<div class="troparbox" style="margin:14px 18px 0"><b>${esc(tr.n)}</b><p>${esc(tr.t.split('\n')[0].length>230?tr.t.split('\n')[0].slice(0,220)+'…':tr.t.split('\n')[0])}</p><a href="#molitve" data-mol="${tr.id}" style="color:var(--red);font-weight:600;font-size:15px">Otvori molitvu</a></div>`:''})()}
+${(()=>{const cs=customsFor(t);return cs.length?`<div class="troparbox" style="margin:10px 18px 0"><b>Šta se danas kaže</b><p style="font-family:inherit;font-size:16px;font-weight:400">${cs.map(c=>`<a href="#molitve" data-mol="${c.id}" style="color:var(--ink);font-weight:600">${esc(c.n)}</a>`).join(' · ')}</p></div>`:''})()}
+<div class="fastbar">${chip(l)}<span class="muted">${fs?esc(fs.n):'Nema posta'}</span></div>`;
+let n=null;for(let i=1;i<400&&!n;i++){const d=add(t,i);if(topR(d)>=2)n=d}
+const up=[];for(let i=1;i<120&&up.length<5;i++){const d=add(t,i);if(topR(d)>=2)up.push(d)}
+const nf=feasts(n)[0];
+document.querySelector('#next').innerHTML=`<h3 style="font-size:22px">Sledeće crveno slovo</h3><div class="count"><span class="big">${diff(t,n)}</span><span><b style="font-size:20px">${esc(nf.n)}</b><br><span class="muted">${DN[n.getDay()]}, ${fmt(n)} · ${diff(t,n)===1?'sutra':'za '+dani(diff(t,n))}</span></span></div>
+<ul class="ulist">${up.slice(1).map(d=>`<li><span class="d">${fmt(d)}</span><span>${esc(feasts(d)[0].n)}</span><span class="w">${DN[d.getDay()]}</span></li>`).join('')}</ul>`;
+const ok={voda:['voda'],strogo:['voda'],ulje:['voda','ulje'],riba:['voda','ulje','riba']}[l]||['voda','ulje','riba'];
+const pool=RECS.filter(x=>ok.includes(x.l)),rc=pool[diff(D(2026,0,1),t)%pool.length<0?0:diff(D(2026,0,1),t)%pool.length]||RECS[0];
+document.querySelector('#todayRec').innerHTML=`<h3 style="font-size:22px">${fs?'Danas za posnu trpezu':'Za sledeći posni dan'}</h3><p><b>${esc(rc.n)}</b> ${chip(rc.l)}</p><p class="muted">${esc(rc.i.slice(0,4).join(', '))}…</p><a href="#post" class="btn" style="display:inline-flex;align-items:center;text-decoration:none" data-rec="${RECS.indexOf(rc)}">Ceo recept</a>`;
+showJoke(diff(D(2026,0,1),t))}
+
+let cy=TODAY.getFullYear(),cm=TODAY.getMonth(),sel=TODAY;
+function renderCal(){document.querySelector('#mtitle').textContent=MN[cm]+' '+cy+'.';
+const first=D(cy,cm,1),off=(first.getDay()+6)%7,days=new Date(cy,cm+1,0).getDate();
+let h=['Pon','Uto','Sre','Čet','Pet','Sub','Ned'].map((d,i)=>`<div class="dow ${i===6?'s':''}">${d}</div>`).join('');
+for(let i=0;i<off;i++)h+='<div class="cell out"></div>';
+for(let d=1;d<=days;d++){const t=D(cy,cm,d),f=feasts(t),r=f.length?f[0].r:0,l=lvl(t);
+h+=`<button class="cell ${r>=2||t.getDay()===0?'red':''} ${r>=3?'big':''} ${key(t)===key(TODAY)?'now':''} ${key(t)===key(sel)?'sel':''}" data-d="${d}" aria-label="${d}. ${MG[cm]}${f.length?', '+esc(f[0].n):''}, ${LV[l][0]}"><span class="n">${d}</span><span class="t">${f.length?esc(f[0].n):''}</span>${l!=='mrsno'?`<span class="f l-${l}"></span>`:''}</button>`}
+const c=document.querySelector('#cal');c.innerHTML=h;
+c.querySelectorAll('.cell[data-d]').forEach(b=>b.onclick=()=>{sel=D(cy,cm,+b.dataset.d);renderCal()});
+renderDetail();
+document.querySelector('#ytitle').textContent='Veliki praznici '+cy+'.';
+const yl=[];for(let t=D(cy,0,1);t.getFullYear()===cy;t=add(t,1)){const f=feasts(t).filter(x=>x.r>=2);f.forEach(x=>yl.push([t,x]))}
+document.querySelector('#ylist').innerHTML=yl.map(([t,x])=>`<li><span class="d ${x.r>=3?'':''}">${fmt(t)}</span><span>${x.r>=3?'<b>'+esc(x.n)+'</b>':esc(x.n)}</span><span class="x">${DN[t.getDay()]}</span></li>`).join('')}
+function renderDetail(){const t=sel,f=feasts(t),fs=fastOn(t),l=fs?fs.l:'mrsno';
+document.querySelector('#detail').innerHTML=`<h3>${DN[t.getDay()][0].toUpperCase()+DN[t.getDay()].slice(1)}, ${fmt(t)} ${t.getFullYear()}.</h3><div class="muted">po starom kalendaru ${old(t)}</div>
+<p style="margin-top:12px">${chip(l)} <span class="muted">${fs?esc(fs.n):'Nema posta'}</span></p><p class="muted" style="font-size:15px">${LV[l][1]}</p>${fastDayLine(t)}
+${zitBox(t)}${f.length?f.map(x=>`<div class="fe"><b class="${x.r>=2?'red':''}">${esc(x.n)}</b>${x.s?`<span class="sub">${esc(x.s)}</span>`:''}${x.t?`<p>${esc(x.t)}</p>`:''}</div>`).join(''):'<div class="fe muted">Nema većeg praznika ovog dana.</div>'}`}
+document.querySelector('#legend').innerHTML=['voda','ulje','riba','sir','strogo'].map(chip).join('');
+document.querySelector('#prev').onclick=()=>{cm--;if(cm<0){cm=11;cy--}renderCal()};
+document.querySelector('#nxt').onclick=()=>{cm++;if(cm>11){cm=0;cy++}renderCal()};
+document.querySelector('#tod').onclick=()=>{cy=TODAY.getFullYear();cm=TODAY.getMonth();sel=TODAY;renderCal()};
+
+function renderPost(){const y=TODAY.getFullYear(),E=easter(y);document.querySelector('#ptitle').textContent='Godina posta '+y+'.';
+const s=D(y,0,1),off=(s.getDay()+6)%7;let h='',cnt={voda:0,ulje:0,riba:0,sir:0,strogo:0,mrsno:0},lastM=-1;
+for(let t=s;t.getFullYear()===y;t=add(t,1)){const i=diff(s,t)+off,wk=Math.floor(i/7),wd=i%7,l=lvl(t);cnt[l]++;
+if(t.getMonth()!==lastM&&wk<50){lastM=t.getMonth();h+=`<span class="m" style="grid-column:${wk+1}/span 4">${MS[lastM]}</span>`}
+h+=`<button class="c l-${l} ${topR(t)>=2?'red':''} ${key(t)===key(TODAY)?'now':''}" style="grid-column:${wk+1};grid-row:${wd+2}" data-t="${t.getMonth()}-${t.getDate()}" title="${fmt(t)}: ${LV[l][0]}${feasts(t).length?', '+esc(feasts(t)[0].n):''}" aria-label="${fmt(t)}, ${LV[l][0]}"></button>`}
+const yr=document.querySelector('#yr');yr.innerHTML=h;
+yr.querySelectorAll('.c').forEach(b=>b.onclick=()=>{const[m,d]=b.dataset.t.split('-').map(Number);cy=y;cm=m;sel=D(y,m,d);location.hash='kalendar'});
+const posnih=365-cnt.mrsno+(y%4===0?1:0)-(y%4===0?0:0);
+document.querySelector('#tally').innerHTML=`<div style="--c:var(--red)"><b>${cnt.voda+cnt.ulje+cnt.riba+cnt.sir+cnt.strogo}</b>dana sa postom</div>`+['voda','ulje','riba','strogo','sir'].map(l=>`<div class="l-${l}"><b>${cnt[l]}</b>${LV[l][0].toLowerCase()}</div>`).join('');
+const ps=add(E,57),pe=D(y,6,11),pl=diff(ps,pe)+1;
+const F=[['Božićni post','28. novembar – 6. januar','40 dana','Priprema za Božić. Do Nikoljdana je blaži, sa ribom vikendom i utorkom i četvrtkom; od 2. januara strožiji. Badnji dan je strogo posni.'],
+['Veliki (Uskršnji) post',fmt(add(E,-48))+' – '+fmt(add(E,-1)),'48 dana','Najduži i najstroži post. Radnim danima na vodi, vikendom na ulju. Riba za Blagovesti i Cveti. Veliki petak je najstroži dan u godini.'],
+['Petrovski post',fmt(ps)+' – 11. jula',dani(pl),'Počinje nedelju dana posle Duhova i traje do Petrovdana, pa mu dužina zavisi od Vaskrsa. Blaži post, riba je dozvoljena većinom dana.'],
+['Gospojinski post','14. – 27. avgusta','14 dana','Kratak i strog post pred Veliku Gospojinu. Za Preobraženje, 19. avgusta, riba je dozvoljena.']];
+document.querySelector('#fasts').innerHTML=F.map(f=>`<div class="panel"><h3>${f[0]}</h3><div class="when">${f[1]} · ${f[2]}</div><p>${f[3]}</p></div>`).join('')+`<div class="panel"><h3>Sreda i petak</h3><div class="when">tokom cele godine</div><p>Sreda za izdaju Hristovu, petak za stradanje. Posti se osim u mrsnim sedmicama: od Božića do Krstovdana, Svetla sedmica posle Vaskrsa, sedmica posle Duhova i sedmica posle nedelje o mitaru i fariseju.</p></div><div class="panel"><h3>Jednodnevni postovi</h3><div class="when">18. jan · 11. sep · 27. sep</div><p>Krstovdan uoči Bogojavljenja, Usekovanje glave Sv. Jovana i Krstovdan (Vozdviženje) poste se u koji god dan padnu.</p></div>`;
+document.querySelector('#lvls').innerHTML=['voda','ulje','riba','sir','strogo'].map(l=>`<li>${chip(l)}<span>${LV[l][1]}</span></li>`).join('')}
+
+let rf='sve';
+function renderRecs(open){const fl=[['sve','Svi'],['voda','Na vodi'],['ulje','Na ulju'],['riba','Sa ribom']];
+document.querySelector('#rfil').innerHTML=fl.map(([k,n])=>`<button data-f="${k}" aria-pressed="${rf===k}">${n}</button>`).join('');
+document.querySelectorAll('#rfil button').forEach(b=>b.onclick=()=>{rf=b.dataset.f;renderRecs()});
+document.querySelector('#recs').innerHTML=RECS.map((r,i)=>[r,i]).filter(([r])=>rf==='sve'||r.l===rf).map(([r,i])=>`<details class="rec" id="rec${i}" ${open===i?'open':''}><summary><span><b>${esc(r.n)}</b><span class="muted">${r.t} · ${r.p}</span></span>${chip(r.l)}</summary><div class="body"><div><b>Sastojci</b><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>Priprema</b><ol>${r.k.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div><div class="tip">Deda dodaje: „${esc(r.d)}“</div></div></details>`).join('')}
+
+/* ---- planer slave ---- */
+const MENI={posna:[['Predjelo','Posna zakuska: ajvar, turšija, masline, posna proja, pita zeljanica',6],['Čorba','Riblja čorba',2],['Glavno jelo','Pečeni šaran ili pastrmka sa lukom',3],['Uz to','Posna sarma i prebranac',1],['Salata','Kupus salata, cvekla, turšija',-1],['Hleb','Slavski kolač i posna pogača',-1],['Slatko','Posne vanilice, orasnice, voće, slatko i kafa',-1],['Za pokoj','Žito sa orasima',5]],
+mrsna:[['Predjelo','Pršuta, sir, kajmak, proja i pita sa sirom',-1],['Čorba','Goveđa ili pileća supa sa rezancima',-1],['Glavno jelo','Pečenje (prasetina ili jagnjetina) i krompir iz rerne',-1],['Uz to','Sarma sa mesom',-1],['Salata','Kupus salata, šopska, turšija',-1],['Hleb','Slavski kolač i pogača',-1],['Slatko','Torta, sitni kolači, voće, slatko i kafa',-1],['Za pokoj','Žito sa orasima',5]]};
+/* [grupa, naziv, po osobi, jedinica, fiksno] */
+const KUP={posna:[['Riba i meso','Šaran ili pastrmka',.35,'kg'],['Riba i meso','Rečna riba za čorbu',.18,'kg'],
+['Pijaca','Kiseli kupus',.2,'glavica'],['Pijaca','Crni luk',.2,'kg'],['Pijaca','Krompir',.15,'kg'],['Pijaca','Šargarepa i peršun',.05,'kg'],['Pijaca','Limun',.25,'kom'],['Pijaca','Voće',.25,'kg'],['Pijaca','Zelje ili spanać za pitu',.08,'kg'],
+['Prodavnica','Beli pasulj',.06,'kg'],['Prodavnica','Pirinač',.04,'kg'],['Prodavnica','Ulje',.07,'l'],['Prodavnica','Brašno',.2,'kg'],['Prodavnica','Kukuruzno brašno',.04,'kg'],['Prodavnica','Kore za pitu',.06,'pak'],['Prodavnica','Ajvar',.05,'kg'],['Prodavnica','Masline',.03,'kg'],['Prodavnica','Turšija',.1,'kg'],['Prodavnica','Orasi',.06,'kg'],['Prodavnica','Šećer',.06,'kg'],['Prodavnica','Kafa',.012,'kg'],['Prodavnica','Aleva paprika i začini',0,'',1],
+['Piće','Vino',.35,'l'],['Piće','Rakija',.1,'l'],['Piće','Sokovi',.5,'l'],['Piće','Kisela i obična voda',.8,'l'],['Hleb','Hleb ili pogača',.25,'kom']],
+mrsna:[['Meso','Prasetina ili jagnjetina za pečenje',.45,'kg'],['Meso','Mleveno meso za sarmu',.1,'kg'],['Meso','Govedina ili kokoška za supu',.12,'kg'],['Meso','Pršuta',.05,'kg'],['Meso','Suvo meso za sarmu',.04,'kg'],
+['Mlečno','Sir',.08,'kg'],['Mlečno','Kajmak',.05,'kg'],['Mlečno','Jaja',1,'kom'],['Mlečno','Mleko',.1,'l'],
+['Pijaca','Kiseli kupus',.2,'glavica'],['Pijaca','Crni luk',.12,'kg'],['Pijaca','Krompir',.3,'kg'],['Pijaca','Šargarepa i peršun',.05,'kg'],['Pijaca','Paradajz, krastavac, paprika',.2,'kg'],['Pijaca','Voće',.25,'kg'],
+['Prodavnica','Pirinač',.025,'kg'],['Prodavnica','Rezanci za supu',.03,'kg'],['Prodavnica','Ulje',.05,'l'],['Prodavnica','Brašno',.15,'kg'],['Prodavnica','Kukuruzno brašno',.04,'kg'],['Prodavnica','Kore za pitu',.06,'pak'],['Prodavnica','Turšija',.1,'kg'],['Prodavnica','Orasi',.05,'kg'],['Prodavnica','Šećer',.08,'kg'],['Prodavnica','Kafa',.012,'kg'],['Prodavnica','Začini, so, biber, lovor',0,'',1],
+['Piće','Vino',.35,'l'],['Piće','Rakija',.12,'l'],['Piće','Pivo',.5,'l'],['Piće','Sokovi',.5,'l'],['Piće','Kisela i obična voda',.8,'l'],['Hleb','Hleb ili pogača',.25,'kom']]};
+const ZAKOLAC=[['Za kolač i žito','Pšenica za žito',.5,'kg',1],['Za kolač i žito','Brašno i kvasac za slavski kolač',1,'kg',1],['Za kolač i žito','Mleveni orasi za žito',.3,'kg',1],['Za kolač i žito','Crno vino za kolač i žito',.75,'l',1]];
+const STVARI=['Zakazati sveštenika za osvećenje vodice i kolača','Slavska sveća (voštana)','Ikona sveca, očišćena i na mestu','Kandilo i ulje za kandilo','Tamjan','Spisak imena živih ukućana','Spisak imena preminulih (za žito)','Bosiljak i posuda za vodicu','Čaše i flaša crnog vina za prelivanje','Dovoljno stolica, stolnjaka, tanjira i escajga','Mesto za kapute i obuću gostiju'];
+function qfmt(v,u){if(!u)return'';if(u==='kom'||u==='glavica'||u==='pak'){const n=Math.ceil(v);return n+' '+(u==='glavica'?(n===1?'glavica':n<5?'glavice':'glavica'):u)}
+if(u==='kg'){if(v<1)return Math.ceil(v*10)*100+' g';return(Math.ceil(v*2)/2).toString().replace('.',',')+' kg'}
+if(u==='l'){if(v<1)return Math.ceil(v*10)*100+' ml';return(Math.ceil(v*2)/2).toString().replace('.',',')+' l'}return v+' '+u}
+let pg=20,pm='auto';try{pg=+localStorage.getItem('pg')||20}catch(e){}
+function pkey(){const v=document.querySelector('#myslava').value||'28';const s=SLAVE[+v],t=nextOn(s[0],s[1]);return'plan-'+v+'-'+t.getFullYear()}
+function pget(){try{return JSON.parse(localStorage.getItem(pkey())||'{}')}catch(e){return{}}}
+function pset(o){try{localStorage.setItem(pkey(),JSON.stringify(o))}catch(e){}}
+function ckList(id,items,state,pre){return items.map((it,i)=>it.g?`<li class="grp">${esc(it.g)}</li>`:`<li><label><input type="checkbox" data-k="${pre}${i}" ${state[pre+i]?'checked':''}><span>${esc(it.t)}</span><span class="q">${it.q||''}</span></label></li>`).join('')}
+function renderPlan(){const v=document.querySelector('#myslava').value,idx=v===''?28:+v,s=SLAVE[idx],t=nextOn(s[0],s[1]),auto=slavaPosna(t)?'posna':'mrsna',mode=pm==='auto'?auto:pm;
+document.querySelector('#gsto').textContent=pg;document.querySelector('#gst').value=pg;
+document.querySelector('#gpre').innerHTML=[10,20,30,40].map(n=>`<button data-n="${n}" aria-pressed="${pg===n}">${n}</button>`).join('');
+document.querySelector('#pmode').innerHTML=[['auto','Po kalendaru'],['posna','Posna'],['mrsna','Mrsna']].map(([k,n])=>`<button data-m="${k}" aria-pressed="${pm===k}">${n}</button>`).join('');
+document.querySelector('#pinfo').innerHTML=`${v===''?'Primer za Nikoljdan. ':''}${esc(s[3]||s[2])}, ${DN[t.getDay()]} ${fmt(t)} ${t.getFullYear()}. Po kalendaru je slava <b>${auto}</b>${pm!=='auto'&&pm!==auto?`, a ti si izabrao ${pm}u trpezu`:''}.`;
+document.querySelector('#pmenu').innerHTML=MENI[mode].map(([c,n,r])=>`<li><span>${c}</span><div>${esc(n)}${r>=0?` · <a href="#post" data-rec="${r}">recept</a>`:''}</div></li>`).join('');
+const st=pget();
+const st2=STVARI.map(x=>({t:x}));document.querySelector('#pstvari').innerHTML=ckList('',st2,st,'s');
+let last='',kup=[];[...ZAKOLAC,...KUP[mode]].forEach(([g,n,pp,u,fx])=>{if(g!==last){kup.push({g});last=g}kup.push({t:n,q:fx?qfmt(pp,u):qfmt(pp*pg,u)})});
+document.querySelector('#pkup').innerHTML=ckList('',kup,st,'k');
+const P=[[-14,'Dve nedelje pre',['Pozovi goste i dogovori se sa sveštenikom','Proveri stolice, stolnjake, posuđe i čaše','Nabavi sveću, tamjan i ulje za kandilo']],
+[-7,'Nedelju dana pre',['Kupi piće, trajne namirnice i začine','Spremi turšiju i zakusku koja može da stoji',mode==='posna'?'Naruči ribu da bude sveža za dan pre slave':'Naruči prase ili jagnje kod mesara']],
+[-3,'Tri dana pre',['Kupi kupus, povrće i voće','Generalno spremanje kuće','Ispeci sitne kolače, oni mogu da odstoje']],
+[-2,'Dva dana pre',['Umotaj i skuvaj sarmu, podgrejana je još bolja','Skuvaj pšenicu za žito i raširi je da se suši preko noći',mode==='posna'?'Skuvaj pasulj za prebranac':'Ispeci torte']],
+[-1,'Dan pre slave',['Umesi i ispeci slavski kolač','Sameli žito, umešaj orahe i šećer, ukrasi',mode==='posna'?'Očisti i posoli ribu, ispeci prebranac':'Skuvaj supu, pripremi pečenje','Postavi sto i pripremi ikonu, sveću i vino']],
+[0,'Dan slave',['Ujutru zapali slavsku sveću i kandilo','Sečenje kolača, u crkvi ili kod kuće sa sveštenikom',mode==='posna'?'Ispeci ribu i skuvaj riblju čorbu':'Podgrej pečenje i supu','Dočekaj goste i drži zdravicu']],
+[1,'Preslava',['Dočekaj one koji nisu stigli juče','Ugasi sveću tek kad se slava završi, ne duvanjem nego prelivanjem vinom ili gašenjem prstima']]];
+document.querySelector('#pplan').innerHTML=P.map(([o,n,arr],di)=>{const d=add(t,o);return`<div class="day"><div class="dh">${n}<span>${DN[d.getDay()]}, ${fmt(d)}</span></div><ul class="ck">${arr.map((x,i)=>`<li><label><input type="checkbox" data-k="p${di}_${i}" ${st['p'+di+'_'+i]?'checked':''}><span>${esc(x)}</span><span></span></label></li>`).join('')}</ul></div>`}).join('');
+const prog=()=>{const S=pget();[['pstvari','pr-stvari'],['pkup','pr-kupovina'],['pplan','pr-plan']].forEach(([a,b])=>{const all=document.querySelectorAll('#'+a+' input'),on=[...all].filter(x=>x.checked).length;document.querySelector('#'+b).style.width=(all.length?on/all.length*100:0)+'%'})};
+document.querySelectorAll('#planer input[type=checkbox]').forEach(c=>c.onchange=()=>{const S=pget();S[c.dataset.k]=c.checked;pset(S);prog()});prog();
+document.querySelectorAll('#gpre button').forEach(b=>b.onclick=()=>{pg=+b.dataset.n;try{localStorage.setItem('pg',pg)}catch(e){}renderPlan()});
+document.querySelectorAll('#pmode button').forEach(b=>b.onclick=()=>{pm=b.dataset.m;renderPlan()})}
+document.querySelector('#gst').oninput=e=>{pg=+e.target.value;try{localStorage.setItem('pg',pg)}catch(err){}renderPlan()};
+
+function renderSlave(){const sel2=document.querySelector('#myslava');let mine=null;try{mine=localStorage.getItem('slava')}catch(e){}
+sel2.innerHTML='<option value="">Izaberi slavu…</option>'+SLAVE.map((s,i)=>`<option value="${i}" ${String(i)===mine?'selected':''}>${s[2]}${s[3]?' ('+s[3]+')':''}, ${s[1]}. ${MG[s[0]-1]}</option>`).join('');
+const show=()=>{const v=sel2.value,box=document.querySelector('#myinfo');if(v===''){box.innerHTML='<p style="opacity:.9">Izaberi slavu iz liste da vidiš odbrojavanje.</p>';return}
+const s=SLAVE[+v],t=nextOn(s[0],s[1]),n=diff(TODAY,t),p=slavaPosna(t),f=fastOn(t);
+box.innerHTML=`<div class="big">${n===0?'Danas!':n===1?'Sutra':'Još '+dani(n)}</div><p>${esc(s[3]||s[2])}, ${DN[t.getDay()]}, ${fmt(t)} ${t.getFullYear()}.</p><p>${p?chip(f.l)+' Ove godine slava je posna.':chip('mrsno')+' Ove godine slava je mrsna.'}</p>`};
+sel2.onchange=()=>{try{localStorage.setItem('slava',sel2.value)}catch(e){}show();renderPlan();renderRem()};show();
+document.querySelector('#slist').innerHTML=SLAVE.map(s=>{const t=nextOn(s[0],s[1]);return`<li><span class="d">${s[1]}. ${MS[s[0]-1]}</span><span><b>${esc(s[3]||s[2])}</b>${s[3]?`<span class="x"> · ${esc(s[2])}</span>`:''}</span>${slavaPosna(t)?chip(fastOn(t).l).replace(LV[fastOn(t).l][0],'posna'):'<span class="x">mrsna</span>'}</li>`}).join('')}
+
+let jp=0;
+const WHO=j=>j[2]==='b'?'Baba':'Deda';
+function showJoke(i){jp=(i+JOKES.length)%JOKES.length;const J=JOKES[jp];document.querySelector('#miniDeda').innerHTML=J[2]==='b'?baba(64):deda(64);document.querySelector('#jodWho').textContent=WHO(J)+' kaže';const q=document.querySelector('#jod');q.textContent='„'+J[1]+'“';q.classList.remove('pop');void q.offsetWidth;q.classList.add('pop')}
+document.querySelector('#jmore').onclick=()=>showJoke(jp+1+Math.floor(Math.random()*3));
+document.addEventListener('click',e=>{const b=e.target.closest('.jump button');if(!b)return;if(b.dataset.mk){mk=b.dataset.mk;const L=MOL.filter(m=>m.k===mk);mcur=L[0].id;renderMol()}const el=document.getElementById(b.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+
+const V=['danas','kalendar','slave','post','molitve'];
+function route(){let h=location.hash.slice(1);if(!V.includes(h))h='danas';V.forEach(v=>document.querySelector('#v-'+v).hidden=v!==h);document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));if(h==='kalendar')renderCal();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-rec]');if(a){const i=+a.dataset.rec;rf='sve';renderRecs(i);setTimeout(()=>{const el=document.querySelector('#rec'+i);if(el)el.scrollIntoView({block:'start'})},200)}});
+renderToday();renderFastCount();renderCal();renderPost();renderRecs();renderSlave();renderPlan();renderRod();renderPom();renderRem();renderMol();renderPrav();renderBro();renderICS();renderCrk();
+addEventListener('hashchange',route);route();
+}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+let dp=null;const ib=document.getElementById('install');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.classList.add('show')});
+ib.onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;ib.classList.remove('show')};
+addEventListener('appinstalled',()=>ib.classList.remove('show'));
+</script>
+</body>
+</html>
