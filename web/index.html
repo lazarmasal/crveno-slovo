@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vardištanski">
 <title>Vardištanski crkveni kalendar</title>
-<meta name="theme-color" content="#b3121f">
+<meta name="theme-color" content="#173a6b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -22,7 +22,7 @@
    COLOUR white paper, near-black ink, cinnabar red for feasts, icon gold, fast colours as a legend
    TYPE Cormorant Garamond (church-book display) + Source Sans 3
    LAYOUT phone: header, picture, content, bottom tabs; laptop: sheet left, details right */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110e);--paper:light-dark(#fffdf8,#201a16);--ink:light-dark(#1d1612,#f3ece3);--mute:light-dark(#6b5f55,#b9ab9c);--line:light-dark(#e8ded2,#3a302a);--red:light-dark(#b3121f,#ff6f6f);--redbg:light-dark(#b3121f,#8e1520);--gold:light-dark(#9a6b12,#e3b75c);--soft:light-dark(#faf3ea,#271f1a);--voda:light-dark(#2160a8,#6fa8ee);--ulje:light-dark(#5d8a1c,#9ccc5a);--riba:light-dark(#0b8a8c,#4fd0cf);--sir:light-dark(#c08a00,#f0c040);--strogo:light-dark(#5a2d82,#b48ae6);--mrsno:light-dark(#d9cfc4,#4a4038)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e141d);--paper:light-dark(#fbfbf8,#151d29);--ink:light-dark(#141b26,#eef2f7);--mute:light-dark(#5b6472,#a9b3c2);--line:light-dark(#e1e5eb,#283345);--red:light-dark(#986a0e,#e6bb5e);--redbg:light-dark(#173a6b,#13305a);--gold:light-dark(#b08a2e,#e6bb5e);--soft:light-dark(#f1f4f8,#1a2333);--voda:light-dark(#3a7bd5,#7fb0f0);--ulje:light-dark(#5d8a1c,#9ccc5a);--riba:light-dark(#0b8a8c,#4fd0cf);--sir:light-dark(#c08a00,#f0c040);--strogo:light-dark(#6a3a9a,#b48ae6);--mrsno:light-dark(#d9dde3,#3a4456)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -278,8 +278,8 @@ a.btn{color:var(--ink)}
 .pk b{font-family:"Cormorant Garamond",serif;font-size:22px}
 .pk input[type=date]{font:inherit;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px}
 .pk .pd{grid-column:1/-1;font-size:14px;color:var(--mute)}
-.cedulja{background:#fffdf6;color:#1d1612;border:1px solid #e3d6bf;border-radius:10px;padding:16px 18px;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;line-height:1.4;margin-top:10px}
-.cedulja .cr{text-align:center;color:#b3121f;font-size:26px;line-height:1}
+.cedulja{background:#fdfbf4;color:#141b26;border:1px solid #e0d3b4;border-radius:10px;padding:16px 18px;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;line-height:1.4;margin-top:10px}
+.cedulja .cr{text-align:center;color:#173a6b;font-size:26px;line-height:1}
 /* pravilo, brojanica */
 .prav{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-bottom:30px}
 @media(min-width:860px){.prav{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch}}
@@ -302,16 +302,16 @@ a.btn{color:var(--ink)}
 /* stampa */
 #print{display:none}
 @media print{body{padding:0;background:#fff;color:#000}header.top,main,nav.tabs{display:none!important}#print{display:block}
-#print h1{font-size:34px;color:#b3121f;margin:0 0 6px}
+#print h1{font-size:34px;color:#173a6b;margin:0 0 6px}
 .pmon{break-inside:avoid;margin-bottom:10px}
 .pgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}
-.pmon h4{font:700 16px "Cormorant Garamond",serif;margin:0 0 2px;text-transform:capitalize;color:#b3121f}
+.pmon h4{font:700 16px "Cormorant Garamond",serif;margin:0 0 2px;text-transform:capitalize;color:#173a6b}
 .pmon table{border-collapse:collapse;width:100%;font-size:10px}
 .pmon td,.pmon th{text-align:center;padding:1px 0;width:14.28%}
-.pmon td.r{color:#b3121f;font-weight:700}
+.pmon td.r{color:#986a0e;font-weight:700}
 .pmon td.v{background:#dfe9f5}.pmon td.u{background:#e7f0d8}.pmon td.b{background:#d7efee}.pmon td.s{background:#efe2c2}
 .pmon ul{list-style:none;padding:0;margin:3px 0 0;font-size:9px;line-height:1.25}
-.pmon ul b{color:#b3121f}
+.pmon ul b{color:#986a0e}
 @page{size:A4;margin:12mm}}
 .crk{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:14px}
 .crk .panel b{font-family:"Cormorant Garamond",serif;font-size:22px;display:block;line-height:1.1}
@@ -332,8 +332,8 @@ body{-webkit-tap-highlight-color:transparent}
 <body>
 
 <header class="top"><div class="wrap">
-  <div class="brand"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M11 1h4v6h9v4h-9v3l6-2v3l-6 2v12h-4V17l-6 2v-3l6-2v-3H2V7h9z" fill="#fff"/></svg>Vardištanski crkveni kalendar</div>
-  <button id="install" class="btn" style="background:#fff;color:#b3121f;min-height:36px;padding:6px 14px">Instaliraj</button><span id="hdate" style="font-weight:600;font-size:14px;opacity:.9"></span>
+  <div class="brand"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M11 1h4v6h9v4h-9v3l6-2v3l-6 2v12h-4V17l-6 2v-3l6-2v-3H2V7h9z" fill="#e6bb5e"/></svg>Vardištanski crkveni kalendar</div>
+  <button id="install" class="btn" style="background:#fff;color:#173a6b;min-height:36px;padding:6px 14px">Instaliraj</button><span id="hdate" style="font-weight:600;font-size:14px;opacity:.9"></span>
 </div></header>
 
 <main>
@@ -936,7 +936,7 @@ function renderICS(){document.querySelector('#icsy').innerHTML=[TODAY.getFullYea
 document.querySelectorAll('#icsy button').forEach(b=>b.onclick=()=>{ICY=+b.dataset.y;renderICS()})}
 document.querySelector('#icsbtn').onclick=()=>{try{const blob=new Blob([buildICS(ICY)],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vardistanski-crkveni-kalendar-'+ICY+'.ics';document.body.appendChild(a);a.click();a.remove();
 document.querySelector('#icsmsg').textContent='Otvori preuzeti fajl i telefon nudi da doda događaje u kalendar. Ako se ništa ne desi, ovo radi u instaliranoj aplikaciji.'}catch(e){document.querySelector('#icsmsg').textContent='Preuzimanje nije uspelo na ovom uređaju.'}};
-function printYear(y){const cls={voda:'v',ulje:'u',riba:'b',strogo:'v',sir:'s'};let h=`<h1>Vardištanski crkveni kalendar ${y}.</h1><div style="font-size:11px;margin-bottom:10px">Pravoslavni kalendar · crveno: praznici · plavo: na vodi · zeleno: na ulju · tirkizno: riba · žuto: bez mesa · U spomen na babu Jelicu i deda Ivana Masal</div><div class="pgrid2">`;
+function printYear(y){const cls={voda:'v',ulje:'u',riba:'b',strogo:'v',sir:'s'};let h=`<h1>Vardištanski crkveni kalendar ${y}.</h1><div style="font-size:11px;margin-bottom:10px">Pravoslavni kalendar · zlatno: praznici · plavo: na vodi · zeleno: na ulju · tirkizno: riba · žuto: bez mesa · U spomen na babu Jelicu i deda Ivana Masal</div><div class="pgrid2">`;
 for(let m=0;m<12;m++){const off=(D(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();let rows='<tr>'+['P','U','S','Č','P','S','N'].map(x=>`<th>${x}</th>`).join('')+'</tr><tr>';for(let i=0;i<off;i++)rows+='<td></td>';const lst=[];
 for(let d=1;d<=n;d++){const t=D(y,m,d),r=topR(t),l=lvl(t);rows+=`<td class="${r>=2||t.getDay()===0?'r':''} ${cls[l]||''}">${d}</td>`;if((off+d)%7===0)rows+='</tr><tr>';feasts(t).filter(f=>f.r>=2).forEach(f=>lst.push(`<li>${d}. ${f.r>=3?'<b>'+esc(f.n)+'</b>':esc(f.n)}</li>`))}
 h+=`<div class="pmon"><h4>${MN[m]}</h4><table>${rows}</tr></table><ul>${lst.join('')}</ul></div>`}
