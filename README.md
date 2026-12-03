@@ -1,4 +1,4 @@
-# Vardištanski kalendar za Android
+# Vardištanski crkveni kalendar za Android
 
 Android verzija aplikacije: ista stranica kao PWA, upakovana u WebView, radi bez interneta.
 

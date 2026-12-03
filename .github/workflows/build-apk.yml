@@ -16,14 +16,14 @@ jobs:
       - name: Ubaci najnoviju verziju sajta u aplikaciju
         run: cp -r web/. app/src/main/assets/www/
       - run: gradle assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk vardistanski-kalendar.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk vardistanski-crkveni-kalendar.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: vardistanski-kalendar-apk
-          path: vardistanski-kalendar.apk
+          name: vardistanski-crkveni-kalendar-apk
+          path: vardistanski-crkveni-kalendar.apk
       - name: Objavi APK kao izdanje
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" vardistanski-kalendar.apk --title "Vardištanski kalendar $TAG" --notes "APK za Android. Preuzmi vardistanski-kalendar.apk i instaliraj na telefonu."
+          gh release create "$TAG" vardistanski-crkveni-kalendar.apk --title "Vardištanski crkveni kalendar $TAG" --notes "APK za Android. Preuzmi vardistanski-crkveni-kalendar.apk i instaliraj na telefonu."
