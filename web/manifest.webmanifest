@@ -1,6 +1,6 @@
 {
-  "name": "Vardištanski crkveni kalendar",
-  "short_name": "Vardištanski",
+  "name": "Crkveni kalendar",
+  "short_name": "Crkveni kalendar",
   "description": "Pravoslavni kalendar: praznici, postovi, slave, posni recepti i dedine šale.",
   "lang": "sr-Latn",
   "start_url": "./#danas",
