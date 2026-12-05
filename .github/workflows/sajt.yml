@@ -1,5 +1,8 @@
 name: Objavi sajt
 on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/sajt.yml']
   workflow_dispatch:
 permissions:
   contents: read
