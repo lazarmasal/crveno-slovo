@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if ("file".equals(u.getScheme())) return false;
-                startActivity(new Intent(Intent.ACTION_VIEW, u)); // mape i spoljni linkovi
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { } // mape, mejl i spoljni linkovi
                 return true;
             }
         });
