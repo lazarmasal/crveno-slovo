@@ -1,9 +1,8 @@
-# Crkveni kalendar za Android
+# Crkveni kalendar
 
-Android verzija aplikacije: ista stranica kao PWA, upakovana u WebView, radi bez interneta.
+Pravoslavni crkveni kalendar: praznici, slave, postovi, molitve, mapa crkava, manastira i vašara.
 
-## Kako se pravi APK
-- **GitHub:** postavi ovaj folder u repozitorijum. Akcija „Napravi APK“ sama pravi `app-debug.apk` (Actions > poslednje pokretanje > Artifacts).
-- **Android Studio:** File > Open > ovaj folder, pa Build > Build APK(s).
+Sajt (radi i kao aplikacija na telefonu, PWA): https://lazarmasal.github.io/crveno-slovo/
 
-Sadržaj aplikacije je u `app/src/main/assets/www/index.html`.
+- `web/` je ceo sajt; akcija „Objavi sajt“ ga postavlja na GitHub Pages pri svakoj promeni.
+- iPhone: Safari > Deli > Dodaj na početni ekran. Android: Chrome > meni > Instaliraj aplikaciju.
