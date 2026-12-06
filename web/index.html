@@ -462,16 +462,7 @@ body{-webkit-tap-highlight-color:transparent}
 </section>
 
 <section class="view wrap" id="v-molitve" hidden>
-  <nav class="jump" aria-label="Delovi"><button data-go="j-prav">Pravilo</button><button data-go="j-mol">Molitve</button><button data-go="j-mol" data-mk="obicaj">Šta se kaže</button><button data-go="j-pom">Pomeni</button><button data-go="j-crk">Crkve</button></nav>
-  <div class="prav" id="j-prav">
-    <div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap"><div><h2 style="font-size:32px">Molitveno pravilo</h2><p class="muted" style="margin:4px 0 0">Malo, ali svaki dan. Štikliraj kad se pomoliš.</p></div><div style="text-align:right"><div class="streak" id="strk">0</div><span class="muted" style="font-size:14px">dana zaredom</span></div></div>
-      <ul class="ck" id="prl" style="margin-top:10px"></ul>
-      <div class="week" id="pweek"></div>
-    </div>
-    <div class="panel bro"><h2 style="font-size:32px">Brojanica</h2><p class="muted" style="margin:0;font-size:15px">Dodirni krug na svaku Isusovu molitvu.</p>
-      <button class="bead" id="bead" aria-label="Sledeća molitva"><svg viewBox="0 0 180 180" id="beadsvg"></svg><span class="cnt" id="bcnt">0<small>od 33</small></span></button>
-      <div class="seg2" id="btg"></div><button class="btn" id="breset">Ispočetka</button></div>
-  </div>
+  <nav class="jump" aria-label="Delovi"><button data-go="j-mol">Molitve</button><button data-go="j-mol" data-mk="obicaj">Šta se kaže</button><button data-go="j-crk">Crkve</button></nav>
   <div class="mol" id="j-mol">
     <div>
       <h2>Molitve i običaji</h2>
@@ -482,21 +473,6 @@ body{-webkit-tap-highlight-color:transparent}
     <div class="reader" id="reader"></div>
   </div>
 
-  <div class="pom" id="j-pom">
-    <div>
-      <h2>Pomeni i zadušnice</h2>
-      <p class="muted">Upiši datum upokojenja i aplikacija računa četrdesetnicu, polugodišnji i godišnji pomen, i podseća na njih i na zadušnice.</p>
-      <div id="pokl"></div>
-      <form class="addrow" id="pform" style="grid-template-columns:minmax(0,1fr) auto"><input id="pname" placeholder="Dodaj ime pokojnog" autocomplete="off" required><button class="btn" type="submit">Dodaj</button></form>
-    </div>
-    <div>
-      <h3 style="font-size:26px">Sledeće zadušnice</h3>
-      <ul class="rlist" id="zadl"></ul>
-      <h3 style="font-size:26px;margin-top:20px">Ceduljica za pomen</h3>
-      <p class="muted" style="font-size:15px">Imena se pišu na ceduljicu i daju svešteniku u crkvi ili nose na groblje.</p>
-      <div class="cedulja" id="ced"></div>
-      <div class="jrow"><button class="btn" id="cedcopy">Kopiraj imena</button><span class="muted" id="cedmsg"></span></div>
-    </div>
   </div>
 
   <div style="margin-top:34px" id="j-crk">
@@ -523,7 +499,7 @@ body{-webkit-tap-highlight-color:transparent}
    <p>Znate neki lep običaj iz vašeg kraja, posni recept ili ste našli grešku? Pišite mi, rado ću dodati.</p>
    <a class="btn" href="mailto:lazar@konselit.com?subject=Crkveni%20kalendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>lazar@konselit.com</a></div>
   <div class="abc"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Privatnost i rad bez interneta</h3>
-   <p>Sve što upišete (slava, rodbina, pomeni, kvačice) čuva se samo na vašem telefonu. Kalendar ništa ne šalje i radi i bez interneta.</p></div>
+   <p>Sve što upišete (slava, rodbina, spisak za slavu) čuva se samo na vašem telefonu. Kalendar ništa ne šalje i radi i bez interneta.</p></div>
   <div class="abc"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>Napomena</h3>
    <p>Datumi praznika i Vaskrsa se računaju po pravilima Srpske pravoslavne crkve, a pravila posta su data uopšteno. Za lična pitanja o postu, zdravlju i obredima posavetujte se sa svojim sveštenikom.</p></div>
   <div class="abv">Crkveni kalendar · 2026.</div>
@@ -879,21 +855,6 @@ document.querySelector('#rlist').innerHTML=L.length?L.map(r=>{const n=diff(TODAY
 document.querySelectorAll('#rlist .del').forEach(b=>b.onclick=()=>{ROD.splice(+b.dataset.i,1);lsSet('rod',ROD);renderRod();renderRem()})}
 document.querySelector('#rform').addEventListener('submit',e=>{e.preventDefault();const n=document.querySelector('#rname').value.trim();if(!n)return;ROD.push({n,s:+document.querySelector('#rsl').value});lsSet('rod',ROD);document.querySelector('#rname').value='';renderRod();renderRem()});
 
-/* ---- pomeni ---- */
-let POK=lsGet('pok',[{n:'Jelica Masal',fix:1},{n:'Ivan Masal',fix:1}]);
-const addM=(t,m)=>{const r=new Date(t.getFullYear(),t.getMonth()+m,t.getDate(),12);return r};
-function pomeni(p){if(!p.d)return[];const d0=new Date(p.d+'T12:00:00');if(isNaN(d0))return[];const L=[[add(d0,39),'četrdesetnica'],[addM(d0,6),'polugodišnji pomen']];
-for(let y=1;y<=60;y++)L.push([addM(d0,12*y),y===1?'godišnji pomen':y+'. godišnjica']);return L.filter(([t])=>t>=TODAY)}
-function zadusnice(n){const R=[];for(let i=0;i<400&&R.length<n;i++){const t=add(TODAY,i);const z=feasts(t).find(f=>/zadušnice/.test(f.n));if(z)R.push([t,z])}return R}
-function renderPom(){document.querySelector('#pokl').innerHTML=POK.map((p,i)=>{const nx=pomeni(p)[0];return`<div class="pk"><b>${esc(p.n)}</b><span style="display:flex;gap:6px;align-items:center"><input type="date" data-i="${i}" value="${esc(p.d||'')}" aria-label="Datum upokojenja: ${esc(p.n)}">${p.fix?'':`<button class="del" data-i="${i}" aria-label="Obriši" style="border:0;background:none;font-size:20px;cursor:pointer;color:var(--mute)">×</button>`}</span><span class="pd">${p.d?(nx?`Sledeće: ${nx[1]}, ${DN[nx[0].getDay()]} ${fmt(nx[0])} ${nx[0].getFullYear()}.`:''):'Upiši datum upokojenja za pomene. Bez njega ostaju zadušnice.'}</span></div>`}).join('');
-document.querySelectorAll('#pokl input[type=date]').forEach(inp=>inp.onchange=()=>{POK[+inp.dataset.i].d=inp.value;lsSet('pok',POK);renderPom();renderRem()});
-document.querySelectorAll('#pokl .del').forEach(b=>b.onclick=()=>{POK.splice(+b.dataset.i,1);lsSet('pok',POK);renderPom();renderRem()});
-document.querySelector('#zadl').innerHTML=zadusnice(3).map(([t,z])=>`<li><span class="d">${t.getDate()}. ${MS[t.getMonth()]}</span><span>${esc(z.n)}</span><span class="x">${DN[t.getDay()]}, ${t.getFullYear()}.</span></li>`).join('');
-const imena=POK.map(p=>p.n.split(' ')[0]);
-document.querySelector('#ced').innerHTML=`<div class="cr">✝</div><div style="text-align:center;font-size:17px;margin:4px 0 8px">Za pokoj duša</div>${imena.map(esc).join(', ')}<div style="text-align:center;font-size:17px;margin-top:8px">i svih naših predaka</div>`}
-document.querySelector('#pform').addEventListener('submit',e=>{e.preventDefault();const n=document.querySelector('#pname').value.trim();if(!n)return;POK.push({n});lsSet('pok',POK);document.querySelector('#pname').value='';renderPom();renderRem()});
-document.querySelector('#cedcopy').onclick=async()=>{const txt='Za pokoj duša: '+POK.map(p=>p.n.split(' ')[0]).join(', ');const m=document.querySelector('#cedmsg');try{await navigator.clipboard.writeText(txt);m.textContent='Kopirano.'}catch(e){m.textContent=txt}};
-
 /* ---- podsetnici ---- */
 const iso=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 function reminders(days){const out=[];const my=(()=>{try{return localStorage.getItem('slava')}catch(e){return null}})();
@@ -903,8 +864,7 @@ if(f.length&&f[0].r>=2)out.push([t,'Sutra je '+f[0].n,f[0].s||'','praznik']);
 const fl=fastOn(tm);if(fl&&fl.l==='strogo')out.push([t,'Sutra je strogi post',fl.n,'post']);
 const z=feasts(add(t,2)).find(x=>/zadušnice/.test(x.n));if(z)out.push([t,'Prekosutra su '+z.n.toLowerCase(),'Spremi žito, sveće i imena za pomen.','pomen']);
 if(my!==null&&my!==''){const s=SLAVE[+my],st=nextOn(s[0],s[1]);const dd=diff(t,st);if(dd===7||dd===1)out.push([t,(dd===1?'Sutra je naša slava, ':'Za nedelju dana je naša slava, ')+slName(+my),dd===7?'Vreme je za kupovinu i plan pripreme.':'Kolač, žito, sveća, vino. Srećna slava!','slava'])}
-ROD.forEach(r=>{const st=nextOn(SLAVE[r.s][0],SLAVE[r.s][1]);if(diff(t,st)===1)out.push([t,'Sutra slavi '+r.n,slName(r.s)+'. Ne zaboravi da čestitaš.','slava']);if(diff(t,st)===0)out.push([t,'Danas slavi '+r.n,'Srećna slava! '+slName(r.s)+'.','slava'])});
-POK.forEach(p=>pomeni(p).forEach(([pt,nm])=>{if(diff(t,pt)===2)out.push([t,'Za dva dana: '+nm,p.n+'. Bog da prosti.','pomen'])}))}
+ROD.forEach(r=>{const st=nextOn(SLAVE[r.s][0],SLAVE[r.s][1]);if(diff(t,st)===1)out.push([t,'Sutra slavi '+r.n,slName(r.s)+'. Ne zaboravi da čestitaš.','slava']);if(diff(t,st)===0)out.push([t,'Danas slavi '+r.n,'Srećna slava! '+slName(r.s)+'.','slava'])});}
 return out}
 function renderRem(){const R=reminders(30),el=document.querySelector('#rem');const ts=ROD.filter(r=>{const st=nextOn(SLAVE[r.s][0],SLAVE[r.s][1]);return diff(TODAY,st)===0});
 const sup='Notification' in window&&'serviceWorker' in navigator;let perm=sup?Notification.permission:'none';
@@ -918,7 +878,7 @@ const c=await caches.open('cs-rem');await c.put('rem.json',new Response(JSON.str
 if('periodicSync' in reg){try{await reg.periodicSync.register('cs-daily',{minInterval:12*3600*1000})}catch(e){}}
 const shown=await c.match('shown.json').then(r=>r?r.json():{}).catch(()=>({}));const td=iso(TODAY);
 const todays=list.filter(x=>x.date===td&&!shown[x.tag]);for(const x of todays){await reg.showNotification(x.title,{body:x.body,tag:x.tag,icon:'icons/icon-192.png',badge:'icons/icon-192.png'});shown[x.tag]=1}
-if(first&&!todays.length)await reg.showNotification('Crkveni kalendar',{body:'Obaveštenja su uključena. Javljamo dan ranije za post, praznike, slave i pomene.',icon:'icons/icon-192.png'});
+if(first&&!todays.length)await reg.showNotification('Crkveni kalendar',{body:'Obaveštenja su uključena. Javljamo dan ranije za post, praznike, i slave.',icon:'icons/icon-192.png'});
 await c.put('shown.json',new Response(JSON.stringify(shown)))}catch(e){}}
 
 /* ---- čitanja ---- */
@@ -935,27 +895,6 @@ if(v){u.voice=v;u.lang=v.lang}else u.lang='sr-RS';u.rate=.9;u.onend=()=>{btn.tex
 try{S.speak(u)}catch(e){btn.textContent='Čitanje nije uspelo'}
 if(!v)setTimeout(()=>{if(!S.speaking){btn.textContent='Nema srpskog glasa na telefonu'}},1500)}
 
-/* ---- pravilo i brojanica ---- */
-const PRL=[['j','Jutarnja molitva','Care nebeski, Sveti Bože, Oče naš, Verujem','verujem'],['o','Molitva pred jelom','Oči svih u Tebe, Gospode…','pred-jelo'],['v','Večernja molitva','pred spavanje, i Bogorodice Djevo','vece']];
-let PR=lsGet('pravilo',{});
-function renderPrav(){const td=iso(TODAY),d=PR[td]||{};
-document.querySelector('#prl').innerHTML=PRL.map(([k,n,x,id])=>`<li><label><input type="checkbox" data-k="${k}" ${d[k]?'checked':''}><span>${n}<br><span class="x" style="font-size:14px;color:var(--mute)">${esc(x)}</span></span><a href="#molitve" data-mol="${id}" style="color:var(--red);font-weight:600;font-size:14px">tekst</a></label></li>`).join('');
-document.querySelectorAll('#prl input').forEach(c=>c.onchange=()=>{const o=PR[td]||{};o[c.dataset.k]=c.checked?1:0;PR[td]=o;lsSet('pravilo',PR);renderPrav()});
-const sc=t=>{const o=PR[iso(t)]||{};return(o.j?1:0)+(o.o?1:0)+(o.v?1:0)};
-let st=0;for(let i=sc(TODAY)?0:1;i<400;i++){if(sc(add(TODAY,-i)))st++;else break}
-document.querySelector('#strk').textContent=st;
-const wk=[];for(let i=6;i>=0;i--){const t=add(TODAY,-i),n=sc(t);wk.push(`<div>${['ned','pon','uto','sre','čet','pet','sub'][t.getDay()]}<i class="${n===3?'f':n?'h':''}" title="${n} od 3"></i></div>`)}
-document.querySelector('#pweek').innerHTML=wk.join('')}
-let BC=0,BT=lsGet('bt',33);
-function renderBro(){const r=78,C=2*Math.PI*r,fr=Math.min(BC/BT,1);
-const beads=Array.from({length:Math.min(BT,50)},(_,i)=>{const a=i/Math.min(BT,50)*2*Math.PI-Math.PI/2;return`<circle cx="${90+r*Math.cos(a)}" cy="${90+r*Math.sin(a)}" r="${BT>50?3:4.5}" fill="${i<Math.round(fr*Math.min(BT,50))?'var(--red)':'var(--line)'}"/>`}).join('');
-document.querySelector('#beadsvg').innerHTML=`<circle cx="90" cy="90" r="64" fill="var(--soft)"/>${beads}<path d="M90 4v10M85 8h10" stroke="var(--red)" stroke-width="2.5"/>`;
-document.querySelector('#bcnt').innerHTML=`${BC}<small>${BC>=BT?'završeno, slava Bogu':'od '+BT}</small>`;
-document.querySelector('#btg').innerHTML=[33,50,100].map(n=>`<button data-n="${n}" aria-pressed="${BT===n}">${n}</button>`).join('');
-document.querySelectorAll('#btg button').forEach(b=>b.onclick=()=>{BT=+b.dataset.n;lsSet('bt',BT);BC=0;renderBro()})}
-document.querySelector('#bead').onclick=()=>{if(BC>=BT)BC=0;BC++;try{navigator.vibrate&&navigator.vibrate(BC%10===0||BC===BT?60:12)}catch(e){}renderBro()};
-document.querySelector('#breset').onclick=()=>{BC=0;renderBro()};
-
 /* ---- .ics i štampa ---- */
 let ICY=TODAY.getFullYear()+(TODAY.getMonth()===11?1:0);
 const ymd=t=>iso(t).replace(/-/g,'');
@@ -966,7 +905,6 @@ const seen={};for(let t=D(y,0,1);t.getFullYear()===y;t=add(t,1)){const p=fastPer
 const my=(()=>{try{return localStorage.getItem('slava')}catch(e){return null}})();
 if(my){const s=SLAVE[+my];ev(D(y,s[0]-1,s[1]),'Naša slava: '+slName(+my),'Srećna slava!','myslava')}
 ROD.forEach((r,i)=>{const s=SLAVE[r.s];ev(D(y,s[0]-1,s[1]),'Slavi '+r.n+': '+slName(r.s),'Čestitaj!','rod'+i)});
-POK.forEach((p,i)=>pomeni(p).filter(([t])=>t.getFullYear()===y).forEach(([t,n])=>ev(t,'Pomen: '+p.n+' ('+n+')','Bog da prosti.','pom'+i)));
 return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Crkveni kalendar//SR','CALSCALE:GREGORIAN','X-WR-CALNAME:Crkveni kalendar '+y,...E,'END:VCALENDAR'].join('\r\n')}
 function renderICS(){document.querySelector('#icsy').innerHTML=[TODAY.getFullYear(),TODAY.getFullYear()+1].map(y=>`<button data-y="${y}" aria-pressed="${ICY===y}">${y}.</button>`).join('');
 document.querySelectorAll('#icsy button').forEach(b=>b.onclick=()=>{ICY=+b.dataset.y;renderICS()})}
@@ -1119,7 +1057,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.jump button');i
 const V=['danas','kalendar','slave','post','molitve','o'];
 function route(){let h=location.hash.slice(1);if(!V.includes(h))h='danas';V.forEach(v=>document.querySelector('#v-'+v).hidden=v!==h);document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));if(h==='kalendar')renderCal();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rec]');if(a){const i=+a.dataset.rec;rf='sve';renderRecs(i);setTimeout(()=>{const el=document.querySelector('#rec'+i);if(el)el.scrollIntoView({block:'start'})},200)}});
-renderToday();renderFastCount();renderCal();renderPost();renderRecs();renderSlave();renderPlan();renderRod();renderPom();renderRem();renderMol();renderPrav();renderBro();renderICS();renderCrk();
+renderToday();renderFastCount();renderCal();renderPost();renderRecs();renderSlave();renderPlan();renderRod();renderRem();renderMol();renderICS();renderCrk();
 addEventListener('hashchange',route);route();
 }
 </script>
