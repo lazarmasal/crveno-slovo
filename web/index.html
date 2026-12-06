@@ -163,8 +163,6 @@ a.btn{color:var(--ink)}
 .sl .d{font-weight:700;color:var(--red);white-space:nowrap}
 .sl .x{font-size:14px;color:var(--mute)}
 /* deda */
-.deda{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:820px){.deda{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center}}
 .gp{background:var(--soft);border-radius:20px;height:clamp(220px,32vh,360px);width:100%;display:grid;place-items:end center;overflow:hidden}
 .gp svg{display:block}
 .gp{place-items:end center;padding:8px 8px 0}
@@ -242,35 +240,11 @@ a.btn{color:var(--ink)}
 .day .dh span{color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
 .prog{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:6px}
 .prog i{display:block;height:100%;background:var(--red);width:0}
-/* baba i deda */
+/* posveta */
 .ded{background:var(--soft);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:24px}
 .ded .cnd{width:30px;height:46px}
 .ded b{font-family:"Cormorant Garamond",serif;font-size:24px;line-height:1.1;display:block}
 .ded span{color:var(--mute);font-size:15px}
-.mem{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-bottom:28px}
-@media(min-width:820px){.mem{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center}}
-.mem h2{font-size:clamp(32px,5.5vw,48px)}
-.mem .names{font-family:"Cormorant Garamond",serif;font-size:clamp(24px,4vw,30px);font-weight:700;color:var(--red);margin-top:6px}
-.kraj{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-top:34px}
-@media(min-width:820px){.kraj{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
-.river{border-radius:16px;overflow:hidden;background:var(--soft)}
-.river svg{display:block;width:100%;height:auto}
-.tree{display:grid;justify-items:center;gap:0;margin-top:14px}
-.tree .cpl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.tree .p{background:var(--paper);border:1.5px solid var(--red);border-radius:12px;padding:10px 16px;text-align:center;min-width:9em}
-.tree .p b{font-family:"Cormorant Garamond",serif;font-size:22px;display:block;line-height:1.1}
-.tree .p span{font-size:14px;color:var(--mute)}
-.tree .ln{width:2px;height:22px;background:var(--line)}
-.tree .p.root{background:var(--redbg);border-color:var(--redbg);color:#fff}
-.tree .p.root span{color:#fff;opacity:.85}
-.branches{display:grid;gap:16px;width:100%;grid-template-columns:minmax(0,1fr);border-top:2px solid var(--line);padding-top:16px}
-@media(min-width:760px){.branches{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.br{display:grid;justify-items:center;gap:0;background:var(--soft);border-radius:14px;padding:14px 10px}
-.br .cpl .p{min-width:0;flex:1 1 8em}
-.br .kids{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.br .kid{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;white-space:nowrap}
-.br .kid.me{border-color:var(--red);color:var(--red)}
-.tree .p.next{border-style:dashed;border-color:var(--line);color:var(--mute)}
 /* zitije */
 .zit{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;text-align:left;margin:14px 18px 0;padding-top:14px;border-top:1px dashed var(--line)}
 .zit svg{width:96px;height:120px;border-radius:6px;box-shadow:0 1px 0 var(--line)}
@@ -393,8 +367,7 @@ body{-webkit-tap-highlight-color:transparent}
   <div class="panel" id="rodbina" style="margin-top:24px">
     <h3 style="font-size:26px">Slave rodbine i prijatelja</h3>
     <p class="muted" style="max-width:64ch">Upiši koga i koju slavu slavi. Njihove slave se vide u kalendaru (zlatna tačkica na danu), na stranici Danas vidiš ko slavi danas, a uključeni podsetnik javlja dan ranije, da stigneš da čestitaš.</p>
-    <form class="addrow" id="rform"><input id="rname" placeholder="Ime, npr. stric Mirko" autocomplete="off" required><select id="rsl"></select><button class="btn pri" type="submit">Dodaj</button></form>
-    <div class="quick" id="rquick"></div>
+    <form class="addrow" id="rform"><input id="rname" placeholder="Ime, npr. kum Petar" autocomplete="off" required><select id="rsl"></select><button class="btn pri" type="submit">Dodaj</button></form>
     <ul class="rlist" id="rlist"></ul>
   </div>
   <div class="panel" style="margin-top:24px"><h3 style="font-size:24px">Ponesi kalendar</h3><p class="muted" style="margin:4px 0 10px">Ubaci praznike, postove, slave i pomene u kalendar telefona (Google ili Apple), ili odštampaj godinu na jednom listu.</p>
@@ -776,24 +749,6 @@ function baba(sz){return `<svg viewBox="0 0 200 200" width="${sz||''}" aria-labe
 <g fill="#f3d27a"><circle cx="80" cy="50" r="3"/><circle cx="100" cy="42" r="3"/><circle cx="120" cy="50" r="3"/><circle cx="68" cy="72" r="3"/><circle cx="132" cy="72" r="3"/></g>
 <path d="M74 66q26-10 52 0" stroke="#d8d4cc" stroke-width="5" fill="none" stroke-linecap="round"/>
 </svg>`}
-function par(){return `<svg viewBox="10 30 380 200" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Baba Jelica i deda Ivan na klupi" style="width:100%;height:100%">
-<rect x="0" y="196" width="400" height="34" fill="color-mix(in srgb,var(--gold) 22%,transparent)"/>
-<g transform="translate(18 16) scale(.98)">${baba().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>
-<g transform="translate(186 6) scale(1.04)">${deda().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>
-<rect x="20" y="198" width="360" height="10" rx="3" fill="#8a5a33"/><rect x="40" y="208" width="10" height="22" fill="#6d4627"/><rect x="350" y="208" width="10" height="22" fill="#6d4627"/>
-</svg>`}
-function river(){return `<svg viewBox="0 0 400 240" role="img" aria-label="Most na Drini, ilustracija">
-<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6f2"/><stop offset="1" stop-color="#f6efe2"/></linearGradient><linearGradient id="dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a8f"/><stop offset="1" stop-color="#17675f"/></linearGradient></defs>
-<rect width="400" height="240" fill="url(#sk)"/>
-<path d="M0 120 60 70 120 100 190 50 260 95 330 60 400 92V170H0z" fill="#8fae86"/>
-<path d="M0 140 80 104 150 128 230 96 300 124 400 106V180H0z" fill="#5f8a5a"/>
-<rect y="168" width="400" height="72" fill="url(#dr)"/>
-<path d="M10 150h380v14H10z" fill="#e8dcc4"/><path d="M10 150h380v4H10z" fill="#d2c3a6"/>
-${Array.from({length:12},(_,i)=>{const x=10+i*380/11;return `<rect x="${x-5}" y="160" width="10" height="52" fill="#d9caac"/>`}).join('')}
-${Array.from({length:11},(_,i)=>{const x=15+i*380/11,w=380/11-10;return `<path d="M${x} 214 v-34 a${w/2} ${w/2} 0 0 1 ${w} 0 v34z" fill="url(#dr)" opacity=".95"/><path d="M${x} 180 a${w/2} ${w/2} 0 0 1 ${w} 0" stroke="#bfae8d" stroke-width="2" fill="none"/>`}).join('')}
-<g fill="#ffffff" opacity=".5">${[[40,226],[150,220],[260,228],[330,218]].map(([x,y])=>`<rect x="${x}" y="${y}" width="40" height="2" rx="1"/>`).join('')}</g>
-<text x="16" y="28" font-family="Cormorant Garamond,serif" font-weight="700" font-size="20" fill="#1d1612">Drina kod Višegrada</text>
-</svg>`}
 /* ---- žitija ---- */
 const ZIT={
 '1-2':['СВ. ИГЊАТИЈЕ','j','Sv. Ignjatije Bogonosac','Episkop antiohijski i učenik apostola Jovana. Predanje kaže da je baš on bio dete koje je Hristos uzeo u naručje, pa ga zovu Bogonosac. Za veru je bačen zverima u Rimu, oko 107. godine.'],
@@ -847,9 +802,6 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let ROD=lsGet('rod',[]);
 const slName=i=>SLAVE[i][3]||SLAVE[i][2];
 function renderRod(){const sel=document.querySelector('#rsl');if(!sel.options.length)sel.innerHTML=SLAVE.map((s,i)=>`<option value="${i}" ${i===28?'selected':''}>${esc(slName(i))}, ${s[1]}. ${MG[s[0]-1]}</option>`).join('');
-const names=['Mirko','Gorica','Dobrinko','Anđelka','Ljubinko','Zorica','Milica','Vladimir','Ivan','Danica','Miloš'];
-document.querySelector('#rquick').innerHTML='<span class="muted" style="font-size:14px;align-self:center">Brzo:</span>'+names.map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('');
-document.querySelectorAll('#rquick button').forEach(b=>b.onclick=()=>{document.querySelector('#rname').value=b.dataset.n;document.querySelector('#rname').focus()});
 const L=ROD.map((r,i)=>({...r,i,t:nextOn(SLAVE[r.s][0],SLAVE[r.s][1])})).sort((a,b)=>a.t-b.t);
 document.querySelector('#rlist').innerHTML=L.length?L.map(r=>{const n=diff(TODAY,r.t);return`<li><span class="d">${fmt(r.t).replace(/ \S+$/,m=>' '+MS[r.t.getMonth()])}</span><span><b>${esc(r.n)}</b> <span class="x">· ${esc(slName(r.s))}</span></span><span style="display:flex;align-items:center;gap:4px"><span class="x">${n===0?'danas':n===1?'sutra':'za '+dani(n)}</span><button class="del" data-i="${r.i}" aria-label="Obriši ${esc(r.n)}">×</button></span></li>`}).join(''):'<li style="display:block;color:var(--mute)">Još nikog nema na spisku. Upiši prvo ime gore.</li>';
 document.querySelectorAll('#rlist .del').forEach(b=>b.onclick=()=>{ROD.splice(+b.dataset.i,1);lsSet('rod',ROD);renderRod();renderRem();renderCal()})}
