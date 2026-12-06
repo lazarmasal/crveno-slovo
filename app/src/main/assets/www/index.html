@@ -54,14 +54,17 @@ a.btn{color:var(--ink)}
 .today{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:820px){.today{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.sheet{position:sticky;top:16px}}
 .sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px 6px 16px 16px;box-shadow:0 2px 0 var(--line),0 5px 0 -1px var(--paper),0 6px 0 -1px var(--line);overflow:hidden;text-align:center}
-.sheet .head{background:var(--redbg);color:#fff;padding:22px 16px 12px;position:relative;display:flex;justify-content:space-between;font-weight:600;text-transform:capitalize}
+.sheet .head{background:var(--redbg);color:#fff;padding:22px 16px 12px;position:relative;display:flex;justify-content:space-between;font-weight:600;font-size:20px;text-transform:capitalize}
 .sheet .head::before{content:"";position:absolute;left:0;right:0;top:6px;height:10px;background:radial-gradient(circle,var(--bg) 3.5px,transparent 4px) 0 0/22px 10px repeat-x}
 .sheet .num{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:clamp(120px,30vw,176px);line-height:.9;margin-top:18px;letter-spacing:-.04em}
 .sheet .num.red{color:var(--red)}
-.sheet .mon{font-family:"Cormorant Garamond",serif;font-size:32px;font-weight:700;text-transform:capitalize}
-.sheet .old{color:var(--mute);font-size:15px}
+.sheet .mon{font-family:"Cormorant Garamond",serif;font-size:40px;font-weight:700;text-transform:capitalize}
+.sheet .old{color:var(--mute);font-size:19px}
+.sheet .feast>.muted{font-size:20px}
+.sheet .feast>span.muted{display:block}
+.sheet .fastbar{font-size:19px}.sheet .fastbar .chip{font-size:18px;padding:6px 14px 6px 10px}.sheet .fastbar .chip i{width:14px;height:14px}
 .sheet .feast{border-top:1px dashed var(--line);margin:16px 18px 0;padding:14px 0 4px}
-.sheet .feast b{display:block;font-family:"Cormorant Garamond",serif;font-size:28px;line-height:1.1}
+.sheet .feast b{display:block;font-family:"Cormorant Garamond",serif;font-size:32px;line-height:1.1}
 .sheet .feast b.red{color:var(--red)}
 .sheet .fastbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px 20px;flex-wrap:wrap}
 .orn{display:block;margin:4px auto 0;color:var(--gold)}
@@ -348,11 +351,8 @@ body{-webkit-tap-highlight-color:transparent}
       <div class="panel fc" id="fcount"></div>
       <div class="panel" id="next"></div>
       <div class="panel" id="rem"></div>
-      <div class="panel" id="todayRec"></div>
-      <div class="panel"><div class="say"><div id="miniDeda"></div><div><h3 style="font-size:22px" id="jodWho">Deda kaže</h3><blockquote id="jod"></blockquote><button class="btn" id="jmore" style="margin-top:10px">Ispričaj još jednu</button></div></div></div>
     </div>
   </div>
-  <div class="ded"><svg class="cnd" viewBox="0 0 30 46" aria-hidden="true"><path d="M15 2c4 6 4 10 0 13-4-3-4-7 0-13z" fill="var(--gold)"/><rect x="9" y="17" width="12" height="27" rx="2" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/></svg><span><b>U spomen na babu Jelicu i deda Ivana Masal</b><span>Zbog njih je ova aplikacija nastala. Bog da im dušu prosti.</span></span></div>
 </section>
 
 <section class="view wrap" id="v-kalendar" hidden>
@@ -370,7 +370,7 @@ body{-webkit-tap-highlight-color:transparent}
     <form class="addrow" id="rform"><input id="rname" placeholder="Ime, npr. kum Petar" autocomplete="off" required><select id="rsl"></select><button class="btn pri" type="submit">Dodaj</button></form>
     <ul class="rlist" id="rlist"></ul>
   </div>
-  <div class="panel" style="margin-top:24px"><h3 style="font-size:24px">Ponesi kalendar</h3><p class="muted" style="margin:4px 0 10px">Ubaci praznike, postove, slave i pomene u kalendar telefona (Google ili Apple), ili odštampaj godinu na jednom listu.</p>
+  <div class="panel" style="margin-top:24px"><h3 style="font-size:24px">Ponesi kalendar</h3><p class="muted" style="margin:4px 0 10px">Ubaci praznike, postove i slave u kalendar telefona (Google ili Apple), ili odštampaj godinu na jednom listu.</p>
     <div class="jrow" style="margin-top:0"><div class="seg2" id="icsy"></div><button class="btn pri" id="icsbtn">Dodaj u kalendar telefona</button><button class="btn" id="prbtn">Štampaj godinu</button></div><p class="muted" id="icsmsg" style="font-size:14px"></p></div>
   <div style="margin-top:28px"><h2 id="ytitle" style="font-size:30px"></h2><ul class="sl" id="ylist"></ul></div>
 </section>
@@ -822,7 +822,7 @@ function renderRem(){const R=reminders(30),el=document.querySelector('#rem');con
 const sup='Notification' in window&&'serviceWorker' in navigator;let perm=sup?Notification.permission:'none';
 el.innerHTML=`<h3 style="font-size:22px">Podsetnici</h3>${ts.length?`<div class="today-sl">Danas slave: ${ts.map(r=>esc(r.n)+' ('+esc(slName(r.s))+')').join(', ')}</div>`:''}
 <ul class="rlist">${R.slice(0,6).map(([t,a,b])=>`<li><span class="d">${diff(TODAY,t)===0?'danas':t.getDate()+'. '+MS[t.getMonth()]}</span><span>${esc(a)}${b?`<br><span class="x" style="white-space:normal">${esc(b)}</span>`:''}</span><span></span></li>`).join('')||'<li style="display:block;color:var(--mute)">Nema podsetnika u narednih mesec dana.</li>'}</ul>
-<div class="jrow">${sup?(perm==='granted'?'<span class="chip l-ulje"><i></i>Obaveštenja su uključena</span>':`<button class="btn pri" id="notif">Uključi obaveštenja</button>`):''}<span class="muted" style="font-size:14px">${sup?(perm==='granted'?'Javljamo dan ranije: post, praznik, slave, pomeni.':'Telefon javlja dan ranije.'):'Obaveštenja rade kad aplikaciju instaliraš na telefon.'}</span></div>`;
+<div class="jrow">${sup?(perm==='granted'?'<span class="chip l-ulje"><i></i>Obaveštenja su uključena</span>':`<button class="btn pri" id="notif">Uključi obaveštenja</button>`):''}<span class="muted" style="font-size:14px">${sup?(perm==='granted'?'Javljamo dan ranije: post, praznik i slave.':'Telefon javlja dan ranije.'):'Obaveštenja rade kad aplikaciju instaliraš na telefon.'}</span></div>`;
 const b=document.querySelector('#notif');if(b)b.onclick=async()=>{try{const r=await Notification.requestPermission();if(r==='granted')await syncRem(true)}catch(e){}renderRem()};
 if(sup&&perm==='granted')syncRem(false)}
 async function syncRem(first){try{const reg=await navigator.serviceWorker.ready;const list=reminders(60).map(([t,a,b,k])=>({date:iso(t),title:a,body:b,tag:k+iso(t)+a}));
@@ -887,11 +887,7 @@ let n=null;for(let i=1;i<400&&!n;i++){const d=add(t,i);if(topR(d)>=2)n=d}
 const up=[];for(let i=1;i<120&&up.length<5;i++){const d=add(t,i);if(topR(d)>=2)up.push(d)}
 const nf=feasts(n)[0];
 document.querySelector('#next').innerHTML=`<h3 style="font-size:22px">Sledeće crveno slovo</h3><div class="count"><span class="big">${diff(t,n)}</span><span><b style="font-size:20px">${esc(nf.n)}</b><br><span class="muted">${DN[n.getDay()]}, ${fmt(n)} · ${diff(t,n)===1?'sutra':'za '+dani(diff(t,n))}</span></span></div>
-<ul class="ulist">${up.slice(1).map(d=>`<li><span class="d">${fmt(d)}</span><span>${esc(feasts(d)[0].n)}</span><span class="w">${DN[d.getDay()]}</span></li>`).join('')}</ul>`;
-const ok={voda:['voda'],strogo:['voda'],ulje:['voda','ulje'],riba:['voda','ulje','riba']}[l]||['voda','ulje','riba'];
-const pool=RECS.filter(x=>ok.includes(x.l)),rc=pool[diff(D(2026,0,1),t)%pool.length<0?0:diff(D(2026,0,1),t)%pool.length]||RECS[0];
-document.querySelector('#todayRec').innerHTML=`<h3 style="font-size:22px">${fs?'Danas za posnu trpezu':'Za sledeći posni dan'}</h3><p><b>${esc(rc.n)}</b> ${chip(rc.l)}</p><p class="muted">${esc(rc.i.slice(0,4).join(', '))}…</p><a href="#post" class="btn" style="display:inline-flex;align-items:center;text-decoration:none" data-rec="${RECS.indexOf(rc)}">Ceo recept</a>`;
-showJoke(diff(D(2026,0,1),t))}
+<ul class="ulist">${up.slice(1).map(d=>`<li><span class="d">${fmt(d)}</span><span>${esc(feasts(d)[0].n)}</span><span class="w">${DN[d.getDay()]}</span></li>`).join('')}</ul>`;}
 
 let cy=TODAY.getFullYear(),cm=TODAY.getMonth(),sel=TODAY;
 function rodOn(t){return ROD.filter(r=>SLAVE[r.s][0]-1===t.getMonth()&&SLAVE[r.s][1]===t.getDate())}
@@ -961,8 +957,6 @@ document.querySelector('#slist').innerHTML=SLAVE.map(s=>{const t=nextOn(s[0],s[1
 
 let jp=0;
 const WHO=j=>j[2]==='b'?'Baba':'Deda';
-function showJoke(i){jp=(i+JOKES.length)%JOKES.length;const J=JOKES[jp];document.querySelector('#miniDeda').innerHTML=J[2]==='b'?baba(64):deda(64);document.querySelector('#jodWho').textContent=WHO(J)+' kaže';const q=document.querySelector('#jod');q.textContent='„'+J[1]+'“';q.classList.remove('pop');void q.offsetWidth;q.classList.add('pop')}
-document.querySelector('#jmore').onclick=()=>showJoke(jp+1+Math.floor(Math.random()*3));
 document.addEventListener('click',e=>{const b=e.target.closest('.jump button');if(!b)return;if(b.dataset.mk){mk=b.dataset.mk;const L=MOL.filter(m=>m.k===mk);mcur=L[0].id;renderMol()}const el=document.getElementById(b.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
 
 const V=['danas','kalendar','slave','post','molitve','o'];
