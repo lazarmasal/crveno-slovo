@@ -5,6 +5,10 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -13,6 +17,8 @@ import android.webkit.WebViewClient;
 /** Crveno slovo: ista aplikacija kao PWA, upakovana u WebView i dostupna bez interneta. */
 public class MainActivity extends Activity {
     private WebView web;
+    private String geoOrigin;
+    private GeolocationPermissions.Callback geoCb;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -32,9 +38,30 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        s.setGeolocationEnabled(true); // samo za "Blizu mene" kod vašara, na dodir
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    cb.invoke(origin, true, false);
+                } else {
+                    geoOrigin = origin; geoCb = cb;
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, 7);
+                }
+            }
+        });
         setContentView(web);
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/www/index.html");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == 7 && geoCb != null) {
+            boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+            geoCb.invoke(geoOrigin, ok, false);
+            geoCb = null;
+        }
     }
 
     @Override
