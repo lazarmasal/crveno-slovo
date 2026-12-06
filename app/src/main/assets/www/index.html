@@ -315,6 +315,9 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
 nav.tabs a{text-align:center;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:13px;letter-spacing:-.01em;font-weight:600;padding:4px 0;border-radius:10px;min-height:52px;justify-content:center}
 nav.tabs a[aria-current=page]{color:var(--red)}
 nav.tabs svg{width:24px;height:24px}
+.vas li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.vas .d{font-weight:700;color:var(--red)}.vas small{display:block;color:var(--mute);font-size:14px}
+.vasbox{margin-top:12px;background:var(--soft);border-left:4px solid var(--voda);border-radius:0 10px 10px 0;padding:8px 12px}.vasbox b{display:block;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
 main{zoom:var(--zm,1)}
 .share{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .shbox{margin-top:10px;background:var(--soft);border-radius:12px;padding:12px 14px}
@@ -401,6 +404,9 @@ body{-webkit-tap-highlight-color:transparent}
     <form class="addrow" id="rform"><input id="rname" placeholder="Ime, npr. kum Petar" autocomplete="off" required><select id="rsl"></select><button class="btn pri" type="submit">Dodaj</button></form>
     <ul class="rlist" id="rlist"></ul>
   </div>
+  <div class="panel" id="vasari" style="margin-top:24px"><h3 style="font-size:26px">Vašari i sabori u našem kraju</h3>
+    <p class="muted" style="max-width:64ch;font-size:15px">Užice, Čajetina i Zlatibor. Upisani su samo datumi koje smo proverili u bar jednom pouzdanom izvoru. Za Višegrad još nismo našli proverene datume vašara i pazarnih dana.</p>
+    <ul class="vas" id="vasl" style="list-style:none;margin:8px 0 0;padding:0"></ul></div>
   <div class="panel" style="margin-top:24px"><h3 style="font-size:24px">Ponesi kalendar</h3><p class="muted" style="margin:4px 0 10px">Ubaci praznike, postove i slave u kalendar telefona (Google ili Apple), ili odštampaj godinu na jednom listu.</p>
     <div class="jrow" style="margin-top:0"><div class="seg2" id="icsy"></div><button class="btn pri" id="icsbtn">Dodaj u kalendar telefona</button><button class="btn" id="prbtn">Štampaj godinu</button></div><p class="muted" id="icsmsg" style="font-size:14px"></p></div>
   <div style="margin-top:28px"><h2 id="ytitle" style="font-size:30px"></h2><ul class="sl" id="ylist"></ul></div>
@@ -945,7 +951,7 @@ function renderDetail(){_renderDetail();const g=greetFor(sel);if(g)document.quer
 function _renderDetail(){const t=sel,f=feasts(t),fs=fastOn(t),l=fs?fs.l:'mrsno';
 document.querySelector('#detail').innerHTML=`<h3>${DN[t.getDay()][0].toUpperCase()+DN[t.getDay()].slice(1)}, ${fmt(t)} ${t.getFullYear()}.</h3><div class="muted">po starom kalendaru ${old(t)}</div>
 <p style="margin-top:12px">${chip(l)} <span class="muted">${fs?esc(fs.n):'Nema posta'}</span></p><p class="muted" style="font-size:15px">${LV[l][1]}</p>${fastDayLine(t)}
-${rodOn(t).length?`<div class="rdbox"><b>Slave u rodbini</b>${rodOn(t).map(r=>`<div>${esc(r.n)} · ${esc(slName(r.s))}</div>`).join('')}</div>`:''}${zitBox(t)}${f.length?f.map(x=>`<div class="fe"><b class="${x.r>=2?'red':''}">${esc(x.n)}</b>${x.s?`<span class="sub">${esc(x.s)}</span>`:''}${x.t?`<p>${esc(x.t)}</p>`:''}</div>`).join(''):'<div class="fe muted">Nema većeg praznika ovog dana.</div>'}`}
+${rodOn(t).length?`<div class="rdbox"><b>Slave u rodbini</b>${rodOn(t).map(r=>`<div>${esc(r.n)} · ${esc(slName(r.s))}</div>`).join('')}</div>`:''}${vasOn(t).length?`<div class="vasbox"><b>Vašar</b>${vasOn(t).map(v=>`<div>${esc(v.p)} · ${esc(v.n)}</div>`).join('')}</div>`:''}${zitBox(t)}${f.length?f.map(x=>`<div class="fe"><b class="${x.r>=2?'red':''}">${esc(x.n)}</b>${x.s?`<span class="sub">${esc(x.s)}</span>`:''}${x.t?`<p>${esc(x.t)}</p>`:''}</div>`).join(''):'<div class="fe muted">Nema većeg praznika ovog dana.</div>'}`}
 document.querySelector('#legend').innerHTML=['voda','ulje','riba','sir','strogo'].map(chip).join('');
 document.querySelector('#prev').onclick=()=>{cm--;if(cm<0){cm=11;cy--}renderCal()};
 document.querySelector('#nxt').onclick=()=>{cm++;if(cm>11){cm=0;cy++}renderCal()};
@@ -1049,7 +1055,14 @@ document.querySelector('#yovb').innerHTML=`<div class="easter"><span>Vaskrs ${y}
 <h3>Postovi</h3><ul>${per.map(row).join('')}</ul>
 <h3>Jednodnevni postovi</h3><ul>${one.map(row).join('')}<li><b>Sreda i petak</b><span class="n">svake nedelje</span><span class="x">Posti se cele godine, osim u mrsnim sedmicama ispod.</span></li></ul>
 <h3>Mrsne sedmice</h3><p class="muted" style="margin:0 0 4px;font-size:15px">Ovih dana nema posta ni sredom ni petkom.</p><ul>${M.map(([n,a,b])=>`<li><b>${n}</b><span class="n">${dani(diff(a,b)+1)}</span><span class="x">${fmt(a)} – ${fmt(b)}</span></li>`).join('')}</ul>`}
-renderToday();renderFastCount();renderCal();renderPost();renderRecs();renderSlave();renderRod();renderRem();renderMol();renderICS();renderCrk();renderZm();renderYov();
+
+/* ---- vašari ---- */
+const VAS=[{m:5,d:10,p:'Užice',n:'Đurđevski vašar',w:'Međaj, od 6 do 19 časova'},{m:10,d:27,p:'Užice',n:'Vašar Petkovica',w:'Međaj, od 6 do 19 časova'},{m:5,d:21,p:'Čajetina',n:'Vašar'},{m:9,d:27,p:'Čajetina',n:'Vašar'},{m:7,d:12,p:'Sirogojno',n:'Petrovdanski dani'},{lw:7,p:'Zlatibor',n:'Sabor trubača i smotra narodnog stvaralaštva',w:'Kraljev trg, poslednji vikend jula'}];
+function vasDates(v,y){if(v.lw){let t=D(y,v.lw,0);while(t.getDay()!==0)t=add(t,-1);return[add(t,-1),t]}return[D(y,v.m-1,v.d)]}
+function vasOn(t){return VAS.filter(v=>vasDates(v,t.getFullYear()).some(x=>key(x)===key(t)))}
+function renderVas(){const L=VAS.map(v=>{let ds=vasDates(v,TODAY.getFullYear());if(ds[ds.length-1]<TODAY)ds=vasDates(v,TODAY.getFullYear()+1);return{v,ds}}).sort((a,b)=>a.ds[0]-b.ds[0]);
+document.querySelector('#vasl').innerHTML=L.map(({v,ds})=>`<li><span class="d">${ds.length>1?ds[0].getDate()+'–'+fmt(ds[1]):fmt(ds[0])}<small>${ds[0].getFullYear()}.</small></span><span><b>${esc(v.p)}</b> · ${esc(v.n)}${v.w?`<small>${esc(v.w)}</small>`:''}</span></li>`).join('')}
+renderToday();renderFastCount();renderCal();renderPost();renderRecs();renderSlave();renderRod();renderRem();renderMol();renderICS();renderCrk();renderZm();renderYov();renderVas();
 addEventListener('hashchange',route);route();
 }
 </script>
