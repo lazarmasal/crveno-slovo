@@ -110,6 +110,21 @@ a.btn{color:var(--ink)}
 .tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:16px}
 .tally div{border-left:4px solid var(--c);padding-left:10px}
 .tally b{font-size:28px;font-family:"Cormorant Garamond",serif;display:block;line-height:1;font-variant-numeric:tabular-nums}
+.tally button{all:unset;box-sizing:border-box;border-left:4px solid var(--c);padding:2px 0 2px 10px;cursor:pointer;border-radius:0 8px 8px 0}
+.tally button:hover,.tally button[aria-expanded=true]{background:var(--soft)}
+.tally button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tally button small{display:block;font-size:12px;color:var(--mute)}
+.tlist{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tlist .th{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.tlist h3{margin:0;font-size:24px}
+.tlist h4{margin:12px 0 4px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-family:inherit}
+.tlist ul{list-style:none;margin:0;padding:0}
+.tlist li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;width:100%;padding:8px 4px;border-top:1px solid var(--line);cursor:pointer}
+.tlist li button:hover{background:var(--soft)}
+.tlist li button:focus-visible{outline:3px solid var(--gold)}
+.tlist .dd{font-weight:700;font-variant-numeric:tabular-nums}.tlist .dd small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.tlist .why small{display:block;color:var(--mute);font-size:14px}
+.tlist li.past{opacity:.55}
 .fasts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:16px}
 .fasts .panel h3{font-size:22px}
 .fasts .when{font-weight:700;color:var(--red)}
@@ -444,6 +459,7 @@ body{-webkit-tap-highlight-color:transparent}
   <p class="muted" style="max-width:62ch">Svaki kvadratić je jedan dan u godini, kolone su sedmice. Dodirni dan da ga otvoriš u kalendaru.</p>
   <div class="yr" id="yr"></div>
   <div class="tally" id="tally"></div>
+  <div class="tlist" id="tlist" hidden></div>
   <div class="fasts" id="fasts"></div>
   <div class="cols2" style="margin-top:30px">
     <div>
@@ -970,7 +986,19 @@ h+=`<button class="c l-${l} ${topR(t)>=2?'red':''} ${key(t)===key(TODAY)?'now':'
 const yr=document.querySelector('#yr');yr.innerHTML=h;
 yr.querySelectorAll('.c').forEach(b=>b.onclick=()=>{const[m,d]=b.dataset.t.split('-').map(Number);cy=y;cm=m;sel=D(y,m,d);location.hash='kalendar'});
 const posnih=365-cnt.mrsno+(y%4===0?1:0)-(y%4===0?0:0);
-document.querySelector('#tally').innerHTML=`<div style="--c:var(--red)"><b>${cnt.voda+cnt.ulje+cnt.riba+cnt.sir+cnt.strogo}</b>dana sa postom</div>`+['voda','ulje','riba','strogo','sir'].map(l=>`<div class="l-${l}"><b>${cnt[l]}</b>${LV[l][0].toLowerCase()}</div>`).join('');
+const tl=document.querySelector('#tally');tl.innerHTML=`<button data-l="sve" style="--c:var(--red)" aria-expanded="false"><b>${cnt.voda+cnt.ulje+cnt.riba+cnt.sir+cnt.strogo}</b>dana sa postom<small>dodirni za spisak</small></button>`+['voda','ulje','riba','strogo','sir'].map(l=>`<button data-l="${l}" class="l-${l}" aria-expanded="false"><b>${cnt[l]}</b>${LV[l][0].toLowerCase()}<small>dodirni za spisak</small></button>`).join('');
+let tlOpen=null;const tb=document.querySelector('#tlist');
+const showT=l=>{tl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-expanded',b.dataset.l===l?'true':'false'));if(!l){tb.hidden=true;tb.innerHTML='';return}
+const days=[];for(let t=D(y,0,1);t.getFullYear()===y;t=add(t,1)){const v=lvl(t);if(v==='mrsno'||(l!=='sve'&&v!==l))continue;days.push(t)}
+let h='',lm=-1;days.forEach(t=>{if(t.getMonth()!==lm){if(lm>=0)h+='</ul>';lm=t.getMonth();h+=`<h4>${MN[lm]}</h4><ul>`}
+const f=fastOn(t),fe=feasts(t)[0],v=lvl(t);h+=`<li class="${t<TODAY&&key(t)!==key(TODAY)?'past':''}"><button data-t="${t.getMonth()}-${t.getDate()}"><span class="dd">${t.getDate()}. ${MS[t.getMonth()]}<small>${DN[t.getDay()]}</small></span><span class="why">${l==='sve'?`<span class="chip l-${v}" style="margin-right:6px"><i></i>${LV[v][0]}</span>`:''}${f&&f.n?esc(f.n):''}${fe&&(!f||fe.n!==f.n)?`<small>${esc(fe.n)}</small>`:''}</span></button></li>`});
+if(lm>=0)h+='</ul>';
+const nm=l==='sve'?'Svi dani sa postom':LV[l][0];
+tb.innerHTML=`<div class="th"><h3>${nm} · ${days.length}</h3><button class="btn" id="tclose" style="min-height:36px;padding:6px 14px">Zatvori</button></div><p class="muted" style="margin:0;font-size:14px">Dodirni dan da ga otvoriš u kalendaru.</p>${h}`;tb.hidden=false;
+tb.querySelector('#tclose').onclick=()=>{tlOpen=null;showT(null)};
+tb.querySelectorAll('li button').forEach(b=>b.onclick=()=>{const[m,d]=b.dataset.t.split('-').map(Number);cy=y;cm=m;sel=D(y,m,d);location.hash='kalendar'});
+tb.scrollIntoView({behavior:'smooth',block:'start'})};
+tl.querySelectorAll('button').forEach(b=>b.onclick=()=>{tlOpen=tlOpen===b.dataset.l?null:b.dataset.l;showT(tlOpen)});
 const ps=add(E,57),pe=D(y,6,11),pl=diff(ps,pe)+1;
 const F=[['Božićni post','28. novembar – 6. januar','40 dana','Priprema za Božić. Do Nikoljdana je blaži, sa ribom vikendom i utorkom i četvrtkom; od 2. januara strožiji. Badnji dan je strogo posni.'],
 ['Veliki (Uskršnji) post',fmt(add(E,-48))+' – '+fmt(add(E,-1)),'48 dana','Najduži i najstroži post. Radnim danima na vodi, vikendom na ulju. Riba za Blagovesti i Cveti. Veliki petak je najstroži dan u godini.'],
