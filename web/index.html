@@ -837,8 +837,76 @@ return `<svg viewBox="0 0 120 150" role="img" aria-label="Ikona: ${esc(cyr)}"><d
 <circle cx="60" cy="50" r="27" fill="#f3d98a" stroke="#a3781c" stroke-width="1.5"/>${hair}
 <ellipse cx="60" cy="54" rx="13" ry="16" fill="#d9a77c"/><path d="M53 52h4M63 52h4" stroke="#3b2a20" stroke-width="1.8" stroke-linecap="round"/><path d="M60 54v6" stroke="#a6704c" stroke-width="1.4"/>${beard}${robe}${hand}
 <text x="60" y="16" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" font-weight="700" fill="#9b1b22">${esc(cyr)}</text></svg>`}
+
+/* ---- svetac dana (datumi po crkvenom, julijanskom kalendaru; građanski = +13 dana) ---- */
+const SV={
+'11-18':['m','SV. PLATON','Sv. mučenici Platon i Roman','Platon je bio hrišćanin iz Ankire u Galatiji koji je u 3. veku podneo teške muke jer se nije odrekao Hrista. Roman je bio đakon iz Kesarije koji je hrabro ispovedao veru u Antiohiji i postradao početkom 4. veka.'],
+'11-19':['p','SV. AVDIJA','Sv. prorok Avdija','Jedan od dvanaest malih proroka Starog zaveta. Njegova knjiga je najkraća u Starom zavetu i govori o sudu Božjem nad gordim Edomom i o spasenju Izrailja.'],
+'11-20':['j','SV. GRIGORIJE','Sv. Grigorije Dekapolit','Monah iz Dekapolja u 9. veku. Mnogo je putovao, propovedao i branio poštovanje svetih ikona u vreme ikonoboraca. Ovog dana je i pretpraznstvo Vavedenja.'],
+'11-21':['g','VAVEDENJE','Vavedenje Presvete Bogorodice','Spomen na dan kada su roditelji Joakim i Ana doveli malu Mariju u jerusalimski hram, gde je odrasla posvećena Bogu. Jedan od dvanaest velikih praznika.'],
+'11-22':['a','SV. FILIMON','Sv. apostol Filimon','Hrišćanin iz Kolosa kome je apostol Pavle napisao poslanicu, moleći ga da oprosti svom odbeglom slugi Onisimu i primi ga kao brata. Postradao je za veru zajedno sa suprugom Apfijom.'],
+'11-23':['j','SV. AMFILOHIJE','Sv. Amfilohije Ikonijski','Episkop Ikonije u 4. veku i prijatelj Vasilija Velikog i Grigorija Bogoslova. Odlučno je branio pravoslavno učenje o Svetoj Trojici.'],
+'11-24':['l','SV. EKATERINA','Sv. velikomučenica Ekaterina','Učena devojka iz Aleksandrije, iz ugledne porodice. Mudrim rečima je obratila u hrišćanstvo filozofe koje je car poslao da je razuvere, a zatim je postradala za Hrista početkom 4. veka.'],
+'11-25':['j','SV. KLIMENT','Sv. Kliment Rimski i Petar Aleksandrijski','Kliment je bio učenik apostola Petra i jedan od prvih episkopa Rima, a postradao je u izgnanstvu na Krimu. Petar je bio arhiepiskop aleksandrijski, poslednji mučenik velikog progona 311. godine.'],
+'11-26':['n','SV. ALIPIJE','Sv. Alipije Stolpnik','Podvižnik iz Paflagonije u 7. veku koji je više od pola veka proveo u molitvi na stubu. Oko njega su nastala dva manastira, muški i ženski.'],
+'11-27':['r','SV. JAKOV','Sv. velikomučenik Jakov Persijanac','Ugledni Persijanac koji se iz straha pred carem odrekao vere, a zatim se pokajao i javno ispovedio Hrista. Postradao je 421. godine tako što su mu deo po deo sekli telo.'],
+'11-28':['n','SV. STEFAN','Sv. prepodobnomučenik Stefan Novi','Monah sa gore Avksentija kod Carigrada u 8. veku. Zbog odbrane svetih ikona proveo je godine u izgnanstvu i tamnici, a ubijen je 767. godine.'],
+'11-29':['m','SV. PARAMON','Sv. mučenik Paramon','Hrišćanin iz Vitinije koji je u 3. veku ukorio upravitelja što muči hrišćane, pa je i sam postradao zajedno sa još 370 mučenika.'],
+'11-30':['a','SV. ANDREJ','Sv. apostol Andrej Prvozvani','Brat apostola Petra, ribar iz Galileje i prvi koga je Hristos pozvao za učenika. Propovedao je jevanđelje i postradao razapet na kosom krstu u Patri.'],
+'12-1':['p','SV. NAUM','Sv. prorok Naum','Starozavetni prorok iz 7. veka pre Hrista, koji je prorekao propast Ninive. Istog dana se praznuje i Sv. Filaret Milostivi, poznat po tome što je sve delio sa siromasima.'],
+'12-2':['p','SV. AVAKUM','Sv. prorok Avakum','Jedan od dvanaest malih proroka. U svojoj knjizi pita Boga zašto pravednici stradaju i dobija odgovor da će pravednik živeti od vere svoje.'],
+'12-3':['p','SV. SOFONIJA','Sv. prorok Sofonija','Prorok iz vremena cara Josije u 7. veku pre Hrista. Pozivao je narod na pokajanje i najavljivao dan Gospodnji, ali i radost onima koji ostanu verni.'],
+'12-4':['l','SV. VARVARA','Sv. velikomučenica Varvara','Devojka iz Iliopolja koju je otac, neznabožac, zatvorio u kulu. Kad je saznao da je postala hrišćanka, predao ju je mučiteljima. Istog dana je i Sv. Jovan Damaskin, veliki pisac i branilac ikona.'],
+'12-5':['n','SV. SAVA','Sv. Sava Osvećeni','Veliki podvižnik iz Kapadokije u 5. i 6. veku, osnivač Velike lavre kod Jerusalima, koja i danas postoji. Po njemu je nastao jerusalimski tipik po kome se služi u crkvama.'],
+'12-6':['j','SV. NIKOLAJ','Sv. Nikolaj Mirlikijski','Arhiepiskop Mira likijskih u 4. veku, zaštitnik putnika, mornara i dece. Tajno je pomagao siromašne i postao jedan od najpoštovanijih svetitelja. Nikoljdan je najčešća krsna slava u Srba.'],
+'12-7':['j','SV. AMVROSIJE','Sv. Amvrosije Milanski','Rimski upravitelj Milana koga je narod 374. godine izabrao za episkopa iako još nije bio ni kršten. Bio je veliki propovednik i branilac pravoslavlja.'],
+'12-8':['n','SV. PATAPIJE','Sv. Patapije','Podvižnik iz Tebe u Egiptu koji je živeo u pustinji, a kasnije kod Carigrada. Bio je poznat po isceljenjima bolesnih molitvom.'],
+'12-9':['l','SV. ANA','Začeće Presvete Bogorodice','Spomen na začeće Presvete Bogorodice: Bog je uslišio molitve starih i bezdetnih roditelja Joakima i Ane. Narod ovaj dan zove Ana ili Zimska Ana.'],
+'12-10':['m','SV. MINA','Sv. mučenici Mina, Ermogen i Evgraf','Mina je bio carski činovnik poslat u Aleksandriju da smiri nemire, a umesto toga je mnoge priveo veri. Postradao je zajedno sa Ermogenom i svojim pisarom Evgrafom.'],
+'12-11':['n','SV. DANILO','Sv. Danilo Stolpnik','Učenik Simeona Stolpnika koji je u 5. veku tridesetak godina živeo na stubu kod Carigrada. Dolazili su mu po savet i carevi i obični ljudi.'],
+'12-12':['j','SV. SPIRIDON','Sv. Spiridon Čudotvorac','Pastir sa Kipra koji je postao episkop Trimitunta i ostao skroman i dobar prema svima. Učestvovao je na Prvom vaseljenskom saboru. Mošti mu se čuvaju na Krfu.'],
+'12-13':['m','SV. EVSTRATIJE','Sv. mučenici Evstratije, Avksentije, Evgenije, Mardarije i Orest','Petorica mučenika iz Jermenije koji su postradali za Hrista u vreme cara Dioklecijana, početkom 4. veka. Istog dana se slavi i Sv. mučenica Lucija.'],
+'12-14':['m','SV. TIRS','Sv. mučenici Tirs, Levkije i Kalinik','Hrišćani iz Male Azije koji su u 3. veku postradali za veru. Levkije je bio ugledan čovek koji je javno stao u odbranu hrišćana, a Kalinik se obratio gledajući njihovo stradanje.'],
+'12-15':['j','SV. ELEVTERIJE','Sv. sveštenomučenik Elevterije','Mladi episkop Ilirika u 2. veku, rodom iz Rima. Majka Anfija ga je odgajila u veri, a obojica su postradali za Hrista u vreme cara Adrijana.'],
+'12-16':['p','SV. AGEJ','Sv. prorok Agej','Prorok koji je posle povratka Jevreja iz vavilonskog ropstva podsticao narod da obnovi jerusalimski hram.'],
+'12-17':['p','SV. DANILO','Sv. prorok Danilo i tri mladića','Danilo je u vavilonskom ropstvu tumačio careve snove i bio spasen iz lavlje jame. Tri mladića, Ananija, Azarija i Misail, nisu se poklonili idolu i izašli su živi iz ognjene peći.'],
+'12-18':['r','SV. SEVASTIJAN','Sv. mučenik Sevastijan','Rimski oficir u carskoj gardi koji je tajno hrabrio hrišćane u tamnicama. Kad je otkriven, postradao je za veru krajem 3. veka.'],
+'12-19':['m','SV. VONIFATIJE','Sv. mučenik Vonifatije','Sluga bogate Rimljanke Aglaide, koji je živeo raspusno. Poslat po mošti mučenika, i sam je ispovedio Hrista i postradao, a Aglaida se zatim pokajala i posvetila molitvi.'],
+'12-20':['j','SV. IGNJATIJE','Sv. Ignjatije Bogonosac','Episkop antiohijski i učenik apostola Jovana. Predanje kaže da je on bio dete koje je Hristos uzeo u naručje. Za veru je bačen zverima u Rimu, oko 107. godine.'],
+'12-21':['l','SV. JULIJANIJA','Sv. mučenica Julijanija','Devojka iz Nikomidije koja je odbila da se uda za neznabošca i odrekne Hrista. Postradala je početkom 4. veka. Istog dana je i Sv. Petar, mitropolit moskovski.'],
+'12-22':['l','SV. ANASTASIJA','Sv. velikomučenica Anastasija','Rimljanka koja je obilazila hrišćane u tamnicama, hranila ih i lečila. Zove se Uzorešiteljnica, jer pomaže zatočenima. Postradala je u vreme cara Dioklecijana.'],
+'12-23':['j','SV. NAUM','Sv. Naum Ohridski','Učenik Svete braće Kirila i Metodija koji je sa Klimentom širio slovensku pismenost na Balkanu. Osnovao je manastir na Ohridskom jezeru, gde mu i danas počivaju mošti.'],
+'12-24':['l','SV. EVGENIJA','Badnji dan i Sv. mučenica Evgenija','Dan uoči Božića, strogi post. Istog dana je spomen Sv. Evgenije, devojke iz Aleksandrije koja se prerušila u monaha da bi živela podvižnički, a kasnije postradala za veru.'],
+'12-25':['g','BOŽIĆ','Rođenje Hristovo','Božić, praznik rođenja Gospoda Isusa Hrista u Vitlejemu. Pozdravlja se sa Hristos se rodi, a odgovara Vaistinu se rodi.'],
+'12-26':['g','BOGORODICA','Sabor Presvete Bogorodice','Drugi dan Božića, kada se slavi Presveta Bogorodica koja je rodila Spasitelja. Spominje se i bekstvo Svete porodice u Egipat.'],
+'12-27':['m','SV. STEFAN','Sv. arhiđakon Stefan','Jedan od sedmorice prvih đakona jerusalimske crkve i prvi hrišćanski mučenik. Kamenovan je zbog propovedi o Hristu, a umirući se molio za one koji su ga kamenovali.'],
+'12-28':['m','MUČENICI','Sv. 20.000 mučenika nikomidijskih','Hrišćani koji su se na Božić 302. godine molili u crkvi u Nikomidiji kada je car naredio da se crkva zapali. Postradali su svi koji se nisu odrekli Hrista.'],
+'12-29':['m','DECA','Sv. 14.000 vitlejemske dece','Deca koju je car Irod pobio u Vitlejemu i okolini, tražeći da ubije tek rođenog Hrista. Smatraju se prvim mučenicima za Hrista.'],
+'12-30':['l','SV. ANISIJA','Sv. mučenica Anisija','Devojka iz Soluna koja je od mladosti živela u molitvi i pomagala siromašnima. Ubio ju je vojnik krajem 3. veka jer nije htela da prinese žrtvu idolima.'],
+'12-31':['l','SV. MELANIJA','Sv. Melanija Rimljanka','Bogata Rimljanka koja je sa mužem razdelila imanje siromašnima i otišla u Svetu zemlju. Na Maslinskoj gori osnovala je manastire i tamo se upokojila 439. godine.'],
+'1-1':['j','SV. VASILIJE','Obrezanje Gospodnje i Sv. Vasilije Veliki','Osmi dan po rođenju Hristu je dato ime Isus. Istog dana je Sv. Vasilije Veliki, arhiepiskop Kesarije u 4. veku, koji je gradio bolnice za siromašne i sastavio liturgiju. Ovo je Mali Božić, srpska Nova godina.'],
+'1-2':['j','SV. SILVESTAR','Sv. Silvestar papa rimski i Sv. Serafim Sarovski','Silvestar je bio episkop Rima u vreme cara Konstantina, kada su prestala gonjenja. Serafim Sarovski je ruski podvižnik iz 19. veka koji je svakoga pozdravljao sa: Radosti moja, Hristos vaskrse.'],
+'1-3':['p','SV. MALAHIJA','Sv. prorok Malahija','Poslednji od dvanaest malih proroka, iz 5. veka pre Hrista. Prorekao je dolazak Preteče, glasnika koji će pripremiti put Gospodu. Istog dana je i Sv. mučenik Gordije.'],
+'1-4':['a','APOSTOLI','Sabor Sv. 70 apostola','Spomen na sedamdeset učenika koje je Hristos poslao dvojicu po dvojicu da propovedaju. Među njima su jevanđelisti Marko i Luka.'],
+'1-5':['m','SV. TEOPEMPT','Krstovdan i Sv. mučenici Teopempt i Teona','Dan uoči Bogojavljenja, strogi post, kada se osvećuje voda. Spominju se i mučenici Teopempt, episkop, i Teona, mađioničar koji se obratio videvši njegovu veru.'],
+'1-6':['g','BOGOJAVLJENJE','Bogojavljenje','Krštenje Gospoda Isusa Hrista na reci Jordanu, kada se javila cela Sveta Trojica. Veliko osvećenje vode i plivanje za časni krst.'],
+'1-7':['p','SV. JOVAN','Sabor Sv. Jovana Krstitelja','Jovanjdan. Spomen na Preteču koji je krstio Hrista na Jordanu i posvedočio da je On Jagnje Božje. Jedna od najčešćih krsnih slava.'],
+'1-8':['n','SV. GEORGIJE','Sv. Georgije Hozevit','Monah sa Kipra koji se podvizavao u manastiru Hozeva kod Jerihona u 7. veku, poznat po smirenju i milosrđu. Istog dana je i Sv. Domnika.'],
+'1-9':['m','SV. POLIEVKT','Sv. mučenik Polievkt','Rimski oficir iz Melitine u Jermeniji, prvi mučenik tog grada u 3. veku. Na veru ga je doveo prijatelj Nearh.'],
+'1-10':['j','SV. GRIGORIJE','Sv. Grigorije Niski','Mlađi brat Vasilija Velikog i episkop Nise u 4. veku. Bio je veliki bogoslov i učestvovao je na Drugom vaseljenskom saboru.'],
+'1-11':['n','SV. TEODOSIJE','Sv. Teodosije Veliki','Podvižnik iz Kapadokije, osnivač zajedničkog monaškog života u Palestini u 5. veku. Kod njega je u manastiru bilo i bolnica i prihvatilište za siromašne.'],
+'1-12':['l','SV. TATIJANA','Sv. mučenica Tatijana','Đakonisa iz Rima, iz ugledne porodice, koja je postradala za veru u 3. veku. U Rusiji je zaštitnica studenata.'],
+'1-13':['m','SV. ERMIL','Sv. mučenici Ermil i Stratonik','Ermil je bio đakon u Singidunumu, današnjem Beogradu, a Stratonik tamničar koji se obratio gledajući njegovu veru. Bačeni su u Dunav početkom 4. veka.'],
+'1-14':['j','SV. SAVA','Sveti Sava','Rastko Nemanjić, najmlađi sin Stefana Nemanje, koji je otišao na Svetu Goru i postao monah. Prvi je arhiepiskop samostalne Srpske crkve od 1219. godine, prosvetitelj i učitelj srpskog naroda.'],
+'1-15':['n','SV. PAVLE','Sv. Pavle Tivejski i Jovan Kolibar','Pavle Tivejski je prvi pustinjak, koji je skoro sto godina proveo u egipatskoj pustinji. Jovan Kolibar je bogataški sin koji je živeo kao siromah u kolibi pred roditeljskom kućom.'],
+'1-16':['a','SV. PETAR','Časni verigi Sv. apostola Petra','Spomen na lance kojima je apostol Petar bio okovan u jerusalimskoj tamnici, iz koje ga je anđeo izveo. Lanci su sačuvani i od njih su mnogi dobijali isceljenje.'],
+'1-17':['n','SV. ANTONIJE','Sv. Antonije Veliki','Otac monaštva iz Egipta u 3. i 4. veku. Mlad je razdao imanje i povukao se u pustinju, gde je živeo više od osamdeset godina. Mnogi su dolazili da im bude duhovni otac.'],
+'1-18':['j','SV. ATANASIJE','Sv. Atanasije i Kirilo Aleksandrijski','Dvojica arhiepiskopa Aleksandrije. Atanasije je u 4. veku branio veru da je Hristos pravi Bog, a Kirilo je u 5. veku branio da je Bogorodica zaista majka Božja.'],
+};
+const L2C=s=>s.replace(/LJ/g,'Љ').replace(/NJ/g,'Њ').replace(/DŽ/g,'Џ').replace(/[A-ZČĆĐŠŽ]/g,c=>({A:'А',B:'Б',C:'Ц',Č:'Ч',Ć:'Ћ',D:'Д',Đ:'Ђ',E:'Е',F:'Ф',G:'Г',H:'Х',I:'И',J:'Ј',K:'К',L:'Л',M:'М',N:'Н',O:'О',P:'П',R:'Р',S:'С',Š:'Ш',T:'Т',U:'У',V:'В',Z:'З',Ž:'Ж'}[c]||c));
+const svOf=t=>{const j=add(t,-13);return SV[(j.getMonth()+1)+'-'+j.getDate()]};
 function zitBox(t){return zitOnly(t)+citBox(t)}
-function zitOnly(t){const z=ZIT[(t.getMonth()+1)+'-'+t.getDate()];if(!z)return'';return `<div class="zit">${ikona(z[0],z[1])}<div><b>${esc(z[2])}</b><p>${esc(z[3])}</p></div></div>`}
+function zitOnly(t){const z=ZIT[(t.getMonth()+1)+'-'+t.getDate()];if(!z){const v=svOf(t);if(!v)return'';return `<div class="zit">${ikona(L2C(v[1]),v[0])}<div><b>${esc(v[2])}</b><p>${esc(v[3])}</p></div></div>`}return `<div class="zit">${ikona(z[0],z[1])}<div><b>${esc(z[2])}</b><p>${esc(z[3])}</p></div></div>`}
 
 /* ---- slave rodbine ---- */
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -1033,6 +1101,7 @@ function renderZm(){const r=document.querySelector('#zmrow');if(r)r.innerHTML=ZM
 const C2L={'а':'a','б':'b','в':'v','г':'g','д':'d','ђ':'dj','е':'e','ж':'z','з':'z','и':'i','ј':'j','к':'k','л':'l','љ':'lj','м':'m','н':'n','њ':'nj','о':'o','п':'p','р':'r','с':'s','т':'t','ћ':'c','у':'u','ф':'f','х':'h','ц':'c','ч':'c','џ':'dz','ш':'s'};
 const norm=s=>String(s).toLowerCase().replace(/[а-џ]/g,c=>C2L[c]??c).replace(/đ/g,'dj').replace(/dž/g,'dz').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ');
 let SIDX=null;function sidx(){if(SIDX)return SIDX;SIDX=[];const seen=new Set();for(let i=0;i<366;i++){const t=add(TODAY,i);feasts(t).forEach(f=>{const k=key(t)+f.n;if(seen.has(k))return;seen.add(k);SIDX.push({t,n:f.n,s:f.s||'',h:norm(f.n+' '+(f.s||''))})})}
+for(let i=0;i<366;i++){const t=add(TODAY,i),v=svOf(t);if(v){const ex=SIDX.find(x=>key(x.t)===key(t));if(ex)ex.h+=' '+norm(v[2]);else SIDX.push({t,n:v[2],s:'',h:norm(v[2])})}}
 SLAVE.forEach((s,i)=>{const t=nextOn(s[0],s[1]),k=key(t)+s[2];const ex=SIDX.find(x=>key(x.t)===key(t));if(ex){ex.h+=' '+norm(s[2]+' '+s[3]+' slava');ex.sl=1;return}SIDX.push({t,n:s[3]||s[2],s:s[3]?s[2]:'',h:norm(s[2]+' '+s[3]+' slava'),sl:1})});SIDX.sort((a,b)=>a.t-b.t);return SIDX}
 function doSearch(q){const ul=document.querySelector('#sres');const w=norm(q).split(' ').filter(Boolean);if(!w.length){ul.innerHTML='';return}
 const R=sidx().filter(x=>w.every(p=>x.h.includes(p))).slice(0,15);
