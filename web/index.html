@@ -315,6 +315,32 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
 nav.tabs a{text-align:center;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:13px;letter-spacing:-.01em;font-weight:600;padding:4px 0;border-radius:10px;min-height:52px;justify-content:center}
 nav.tabs a[aria-current=page]{color:var(--red)}
 nav.tabs svg{width:24px;height:24px}
+main{zoom:var(--zm,1)}
+.share{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shbox{margin-top:10px;background:var(--soft);border-radius:12px;padding:12px 14px}
+.shbox p{margin:0 0 10px;font-style:italic}
+.shbox .jrow{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.shbox a.btn,.shbox button.btn{min-height:40px;padding:8px 14px;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
+.srch{position:relative;margin:0 0 18px}
+.srch input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px 16px 12px 44px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink)}
+.srch svg{position:absolute;left:16px;top:14px;width:20px;height:20px;color:var(--mute)}
+.sres{list-style:none;margin:8px 0 0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sres:empty{display:none}
+.sres button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;width:100%;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+.sres li:first-child button{border-top:0}
+.sres button:hover,.sres button:focus-visible{background:var(--soft)}
+.sres .d{font-weight:700;color:var(--red)}.sres small{display:block;color:var(--mute);font-size:14px}
+.sres .none{padding:12px 14px;color:var(--mute)}
+.yov{margin-top:30px}
+.yov .easter{display:flex;gap:14px;align-items:baseline;background:var(--soft);border-radius:14px;padding:14px 16px;margin:12px 0}
+.yov .easter b{font-family:"Cormorant Garamond",serif;font-size:30px;color:var(--red)}
+.yov ul{list-style:none;margin:0;padding:0}
+.yov li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.yov li b{font-weight:700}.yov li .x{color:var(--mute);font-size:15px;grid-column:1/-1}
+.yov li .n{color:var(--mute);font-size:14px;white-space:nowrap}
+.yov h3{margin:22px 0 4px;font-size:24px}
+.zmrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zmrow button{min-width:3.2em}
 #pismo{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;min-height:36px;padding:4px 12px;font-weight:700;font-size:15px;cursor:pointer;margin-left:auto}
 #pismo:focus-visible{outline:3px solid #e6bb5e;outline-offset:2px}
 .seg2.pis button{min-width:7em}
@@ -360,6 +386,7 @@ body{-webkit-tap-highlight-color:transparent}
 </section>
 
 <section class="view wrap" id="v-kalendar" hidden>
+  <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="sq" type="search" placeholder="Pretraži svece, praznike i slave, npr. Nikola" autocomplete="off" aria-label="Pretraga svetaca, praznika i slava"><ul class="sres" id="sres"></ul></div>
   <div class="calgrid">
     <div>
       <div class="calhead"><h2 id="mtitle"></h2><div class="nav2"><button class="icon" id="prev" aria-label="Prethodni mesec">‹</button><button class="icon" id="tod" aria-label="Danas" style="width:auto;padding:0 14px;border-radius:999px;font-weight:600">Danas</button><button class="icon" id="nxt" aria-label="Sledeći mesec">›</button></div></div>
@@ -416,13 +443,14 @@ body{-webkit-tap-highlight-color:transparent}
 </section>
 
 <section class="view wrap" id="v-post" hidden>
-  <nav class="jump" aria-label="Delovi"><button data-go="ptitle">Godina posta</button><button data-go="fasts">Postovi</button><button data-go="lvls">Pravila</button><button data-go="rfil">Recepti</button></nav>
+  <nav class="jump" aria-label="Delovi"><button data-go="ptitle">Godina posta</button><button data-go="fasts">Postovi</button><button data-go="yov">Po godinama</button><button data-go="lvls">Pravila</button><button data-go="rfil">Recepti</button></nav>
   <h2 id="ptitle"></h2>
   <p class="muted" style="max-width:62ch">Svaki kvadratić je jedan dan u godini, kolone su sedmice. Dodirni dan da ga otvoriš u kalendaru.</p>
   <div class="yr" id="yr"></div>
   <div class="tally" id="tally"></div>
   <div class="tlist" id="tlist" hidden></div>
   <div class="fasts" id="fasts"></div>
+  <div class="yov" id="yov"><h2>Postovi po godinama</h2><p class="muted" style="max-width:62ch">Izaberi godinu i vidi kad je Vaskrs i kad počinje i završava se svaki post.</p><div class="seg2" id="oyy"></div><div id="yovb"></div></div>
   <div class="cols2" style="margin-top:30px">
     <div>
       <h2>Stepeni posta</h2>
@@ -475,6 +503,9 @@ body{-webkit-tap-highlight-color:transparent}
   <div class="abc gold"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Kontakt i predlozi</h3>
    <p>Znate neki lep običaj iz vašeg kraja, posni recept ili ste našli grešku? Pišite mi, rado ću dodati.</p>
    <a class="btn nocyr" href="mailto:lazar@konselit.com?subject=Crkveni%20kalendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>lazar@konselit.com</a></div>
+  <div class="abc"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 8 5l5 14M5 14h6M15 19l3-8 3 8M16 16h4"/></svg>Veličina slova</h3>
+   <p>Povećaj slova u celoj aplikaciji, za lakše čitanje.</p>
+   <div class="zmrow" id="zmrow"></div></div>
   <div class="abc"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 9 5l5 14M6 14h6M15 8h6M18 8v11"/></svg>Pismo</h3>
    <p>Kalendar može da se čita latinicom ili ćirilicom. Izbor se pamti na telefonu.</p>
    <div class="seg2 pis"><button data-p="lat" class="nocyr">Latinica</button><button data-p="cyr">Ћирилица</button></div></div>
@@ -910,7 +941,8 @@ renderDetail();
 document.querySelector('#ytitle').textContent='Veliki praznici '+cy+'.';
 const yl=[];for(let t=D(cy,0,1);t.getFullYear()===cy;t=add(t,1)){const f=feasts(t).filter(x=>x.r>=2);f.forEach(x=>yl.push([t,x]))}
 document.querySelector('#ylist').innerHTML=yl.map(([t,x])=>`<li><span class="d ${x.r>=3?'':''}">${fmt(t)}</span><span>${x.r>=3?'<b>'+esc(x.n)+'</b>':esc(x.n)}</span><span class="x">${DN[t.getDay()]}</span></li>`).join('')}
-function renderDetail(){const t=sel,f=feasts(t),fs=fastOn(t),l=fs?fs.l:'mrsno';
+function renderDetail(){_renderDetail();const g=greetFor(sel);if(g)document.querySelector('#detail').insertAdjacentHTML('beforeend',shareUI(g))}
+function _renderDetail(){const t=sel,f=feasts(t),fs=fastOn(t),l=fs?fs.l:'mrsno';
 document.querySelector('#detail').innerHTML=`<h3>${DN[t.getDay()][0].toUpperCase()+DN[t.getDay()].slice(1)}, ${fmt(t)} ${t.getFullYear()}.</h3><div class="muted">po starom kalendaru ${old(t)}</div>
 <p style="margin-top:12px">${chip(l)} <span class="muted">${fs?esc(fs.n):'Nema posta'}</span></p><p class="muted" style="font-size:15px">${LV[l][1]}</p>${fastDayLine(t)}
 ${rodOn(t).length?`<div class="rdbox"><b>Slave u rodbini</b>${rodOn(t).map(r=>`<div>${esc(r.n)} · ${esc(slName(r.s))}</div>`).join('')}</div>`:''}${zitBox(t)}${f.length?f.map(x=>`<div class="fe"><b class="${x.r>=2?'red':''}">${esc(x.n)}</b>${x.s?`<span class="sub">${esc(x.s)}</span>`:''}${x.t?`<p>${esc(x.t)}</p>`:''}</div>`).join(''):'<div class="fe muted">Nema većeg praznika ovog dana.</div>'}`}
@@ -958,7 +990,7 @@ function renderSlave(){const sel2=document.querySelector('#myslava');let mine=nu
 sel2.innerHTML='<option value="">Izaberi slavu…</option>'+SLAVE.map((s,i)=>`<option value="${i}" ${String(i)===mine?'selected':''}>${s[2]}${s[3]?' ('+s[3]+')':''}, ${s[1]}. ${MG[s[0]-1]}</option>`).join('');
 const show=()=>{const v=sel2.value,box=document.querySelector('#myinfo');if(v===''){box.innerHTML='<p style="opacity:.9">Izaberi slavu iz liste da vidiš odbrojavanje.</p>';return}
 const s=SLAVE[+v],t=nextOn(s[0],s[1]),n=diff(TODAY,t),p=slavaPosna(t),f=fastOn(t);
-box.innerHTML=`<div class="big">${n===0?'Danas!':n===1?'Sutra':'Još '+dani(n)}</div><p>${esc(s[3]||s[2])}, ${DN[t.getDay()]}, ${fmt(t)} ${t.getFullYear()}.</p><p>${p?chip(f.l)+' Ove godine slava je posna.':chip('mrsno')+' Ove godine slava je mrsna.'}</p>`};
+box.innerHTML=`<div class="big">${n===0?'Danas!':n===1?'Sutra':'Još '+dani(n)}</div><p>${esc(s[3]||s[2])}, ${DN[t.getDay()]}, ${fmt(t)} ${t.getFullYear()}.</p><p>${p?chip(f.l)+' Ove godine slava je posna.':chip('mrsno')+' Ove godine slava je mrsna.'}</p>`+shareUI(greetFor(t,+v))};
 sel2.onchange=()=>{try{localStorage.setItem('slava',sel2.value)}catch(e){}show();renderRem()};show();
 document.querySelector('#slist').innerHTML=SLAVE.map(s=>{const t=nextOn(s[0],s[1]);return`<li><span class="d">${s[1]}. ${MS[s[0]-1]}</span><span><b>${esc(s[3]||s[2])}</b>${s[3]?`<span class="x"> · ${esc(s[2])}</span>`:''}</span>${slavaPosna(t)?chip(fastOn(t).l).replace(LV[fastOn(t).l][0],'posna'):'<span class="x">mrsna</span>'}</li>`}).join('')}
 
@@ -969,7 +1001,55 @@ document.addEventListener('click',e=>{const b=e.target.closest('.jump button');i
 const V=['danas','kalendar','slave','post','molitve','o'];
 function route(){let h=location.hash.slice(1);if(!V.includes(h))h='danas';V.forEach(v=>document.querySelector('#v-'+v).hidden=v!==h);document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));if(h==='kalendar')renderCal();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rec]');if(a){const i=+a.dataset.rec;rf='sve';renderRecs(i);setTimeout(()=>{const el=document.querySelector('#rec'+i);if(el)el.scrollIntoView({block:'start'})},200)}});
-renderToday();renderFastCount();renderCal();renderPost();renderRecs();renderSlave();renderRod();renderRem();renderMol();renderICS();renderCrk();
+
+/* ---- čestitke ---- */
+function greetFor(t,forceSlava){const md=(t.getMonth()+1)*100+t.getDate(),o=diff(easter(t.getFullYear()),t);
+const sl=forceSlava!=null?forceSlava:SLAVE.findIndex(s=>s[0]-1===t.getMonth()&&s[1]===t.getDate());
+if(forceSlava==null&&md===107)return{n:'Božić',t:'Hristos se rodi! Srećan Božić tebi i tvojoj porodici. Neka vam ovaj praznik donese mir Božji, zdravlje i svako dobro.'};
+if(forceSlava==null&&o===0)return{n:'Vaskrs',t:'Hristos vaskrse! Srećan Vaskrs, mnogo zdravlja, radosti i crvenih jaja za tebe i tvoje najmilije.'};
+if(sl>=0){const s=SLAVE[sl];return{n:slName(sl),t:`Srećna krsna slava, ${slName(sl)}! Neka vam svetitelj bude zaštitnik i pomoćnik, a slavu da slavite u zdravlju i veselju još mnogo godina.`}}
+const f=feasts(t).find(x=>x.r>=2);if(f)return{n:f.n,t:`Srećan praznik, ${f.n}! Neka vam je blagosloven ovaj dan i neka vas prati zdravlje i radost.`};return null}
+function scr(s){try{return window.CK&&CK.cyr()?CK.tr(s):s}catch(e){return s}}
+function shareUI(g,box){if(!g)return'';return`<div class="share"><button class="btn pri" data-share="${encodeURIComponent(g.t)}">Pošalji čestitku</button><span class="muted" style="font-size:14px">${esc(g.n)}</span></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-share]');if(!b)return;const txt=scr(decodeURIComponent(b.dataset.share));
+if(navigator.share){try{await navigator.share({text:txt});return}catch(err){if(err&&err.name==='AbortError')return}}
+let bx=b.parentElement.nextElementSibling;if(!bx||!bx.classList.contains('shbox')){bx=document.createElement('div');bx.className='shbox';b.parentElement.after(bx)}
+const u=encodeURIComponent(txt);bx.innerHTML=`<p>${esc(txt)}</p><div class="jrow"><a class="btn" href="viber://forward?text=${u}">Viber</a><a class="btn" href="https://wa.me/?text=${u}">WhatsApp</a><a class="btn" href="sms:?&body=${u}">SMS</a><button class="btn" data-copy="${encodeURIComponent(txt)}">Kopiraj</button></div>`});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy));b.textContent=scr('Kopirano ✓')}catch(err){b.textContent=scr('Kopiranje nije uspelo')}});
+
+/* ---- veličina slova ---- */
+const ZM=[[1,'A'],[1.12,'A+'],[1.25,'A++']];let zm=1;try{zm=+localStorage.getItem('zm')||1}catch(e){}
+function applyZm(){document.documentElement.style.setProperty('--zm',zm);document.querySelectorAll('#zmrow button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.z===zm)))}
+document.addEventListener('click',e=>{const b=e.target.closest('#zmrow button');if(!b)return;zm=+b.dataset.z;try{localStorage.setItem('zm',zm)}catch(err){}applyZm()});
+function renderZm(){const r=document.querySelector('#zmrow');if(r)r.innerHTML=ZM.map(([z,l],i)=>`<button data-z="${z}" class="nocyr" style="font-size:${15+i*3}px">${l}</button>`).join('');applyZm()}
+
+/* ---- pretraga ---- */
+const C2L={'а':'a','б':'b','в':'v','г':'g','д':'d','ђ':'dj','е':'e','ж':'z','з':'z','и':'i','ј':'j','к':'k','л':'l','љ':'lj','м':'m','н':'n','њ':'nj','о':'o','п':'p','р':'r','с':'s','т':'t','ћ':'c','у':'u','ф':'f','х':'h','ц':'c','ч':'c','џ':'dz','ш':'s'};
+const norm=s=>String(s).toLowerCase().replace(/[а-џ]/g,c=>C2L[c]??c).replace(/đ/g,'dj').replace(/dž/g,'dz').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ');
+let SIDX=null;function sidx(){if(SIDX)return SIDX;SIDX=[];const seen=new Set();for(let i=0;i<366;i++){const t=add(TODAY,i);feasts(t).forEach(f=>{const k=key(t)+f.n;if(seen.has(k))return;seen.add(k);SIDX.push({t,n:f.n,s:f.s||'',h:norm(f.n+' '+(f.s||''))})})}
+SLAVE.forEach((s,i)=>{const t=nextOn(s[0],s[1]),k=key(t)+s[2];const ex=SIDX.find(x=>key(x.t)===key(t));if(ex){ex.h+=' '+norm(s[2]+' '+s[3]+' slava');ex.sl=1;return}SIDX.push({t,n:s[3]||s[2],s:s[3]?s[2]:'',h:norm(s[2]+' '+s[3]+' slava'),sl:1})});SIDX.sort((a,b)=>a.t-b.t);return SIDX}
+function doSearch(q){const ul=document.querySelector('#sres');const w=norm(q).split(' ').filter(Boolean);if(!w.length){ul.innerHTML='';return}
+const R=sidx().filter(x=>w.every(p=>x.h.includes(p))).slice(0,15);
+ul.innerHTML=R.length?R.map(x=>`<li><button data-y="${x.t.getFullYear()}" data-m="${x.t.getMonth()}" data-d="${x.t.getDate()}"><span class="d">${fmt(x.t)}<small>${DN[x.t.getDay()]}, ${x.t.getFullYear()}.</small></span><span><b>${esc(x.n)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}${x.sl?'<small>krsna slava</small>':''}</span></button></li>`).join(''):'<li class="none">Nema rezultata. Probaj drugo ime, npr. Nikola ili Petrovdan.</li>';
+ul.querySelectorAll('button').forEach(b=>b.onclick=()=>{cy=+b.dataset.y;cm=+b.dataset.m;sel=D(cy,cm,+b.dataset.d);renderCal();document.querySelector('#detail').scrollIntoView({behavior:'smooth',block:'start'})})}
+document.querySelector('#sq').addEventListener('input',e=>doSearch(e.target.value));
+
+/* ---- postovi po godinama ---- */
+let OY=TODAY.getFullYear()+(TODAY.getMonth()===11?1:0);
+function renderYov(){const y=OY,E=easter(y);
+document.querySelector('#oyy').innerHTML=[-1,0,1,2,3].map(i=>TODAY.getFullYear()+i).map(v=>`<button data-y="${v}" aria-pressed="${v===y}">${v}.</button>`).join('');
+document.querySelectorAll('#oyy button').forEach(b=>b.onclick=()=>{OY=+b.dataset.y;renderYov()});
+const G=[];let cur=null;for(let t=D(y,0,1);t<=D(y+1,0,6);t=add(t,1)){const f=fastOn(t);const n=f&&!/^Posn[ai] (sreda|petak)$/.test(f.n)?f.n:null;
+if(n&&cur&&cur.n===n&&diff(cur.b,t)===1){cur.b=t;cur.L.add(f.l)}else if(n){cur={n,a:t,b:t,L:new Set([f.l])};G.push(cur)}else cur=null}
+const P=G.filter(g=>!(g.n==='Božićni post'&&g.a.getFullYear()===y&&g.a.getMonth()===0)&&!(g.a.getFullYear()>y));
+const per=P.filter(g=>diff(g.a,g.b)>0),one=P.filter(g=>diff(g.a,g.b)===0);
+const row=g=>{const n=diff(g.a,g.b)+1;return`<li><b>${esc(g.n)}</b><span class="n">${n===1?'1 dan':dani(n)}</span><span class="x">${n===1?`${DN[g.a.getDay()]}, ${fmt(g.a)}`:`${fmt(g.a)}${g.a.getFullYear()!==g.b.getFullYear()?' '+g.a.getFullYear()+'.':''} – ${fmt(g.b)} ${g.b.getFullYear()}.`} · ${[...g.L].map(l=>LV[l][0].toLowerCase()).join(', ')}</span></li>`};
+const M=[['Božićne poklade (od Božića do Krstovdana)',D(y,0,7),D(y,0,17)],['Sedmica posle Mitara i fariseja',add(E,-69),add(E,-64)],['Svetla sedmica',E,add(E,6)],['Trojičina sedmica',add(E,49),add(E,55)]];
+document.querySelector('#yovb').innerHTML=`<div class="easter"><span>Vaskrs ${y}.</span><b>${fmt(E)}</b><span class="muted">${DN[E.getDay()]}</span></div>
+<h3>Postovi</h3><ul>${per.map(row).join('')}</ul>
+<h3>Jednodnevni postovi</h3><ul>${one.map(row).join('')}<li><b>Sreda i petak</b><span class="n">svake nedelje</span><span class="x">Posti se cele godine, osim u mrsnim sedmicama ispod.</span></li></ul>
+<h3>Mrsne sedmice</h3><p class="muted" style="margin:0 0 4px;font-size:15px">Ovih dana nema posta ni sredom ni petkom.</p><ul>${M.map(([n,a,b])=>`<li><b>${n}</b><span class="n">${dani(diff(a,b)+1)}</span><span class="x">${fmt(a)} – ${fmt(b)}</span></li>`).join('')}</ul>`}
+renderToday();renderFastCount();renderCal();renderPost();renderRecs();renderSlave();renderRod();renderRem();renderMol();renderICS();renderCrk();renderZm();renderYov();
 addEventListener('hashchange',route);route();
 }
 </script>
@@ -989,7 +1069,7 @@ const DG={lj:'љ',nj:'њ','dž':'џ'};
 function w2c(w){if(KEEP.has(w)||/^(https?|www|mailto)/i.test(w))return w;let o='';for(let i=0;i<w.length;i++){const two=w.slice(i,i+2),tl=two.toLowerCase();
 if(DG[tl]){let c=DG[tl];if(two[0]!==two[0].toLowerCase())c=c.toUpperCase();o+=c;i++;continue}
 const ch=w[i],lc=ch.toLowerCase(),m=M[lc];if(m===undefined){o+=ch;continue}o+=ch!==lc?(m.length>1?m[0].toUpperCase()+m.slice(1):m.toUpperCase()):m}return o}
-const tr=s=>s.replace(/[A-Za-zČčĆćĐđŠšŽž]+/g,w2c);
+const tr=s=>s.replace(/[A-Za-zČčĆćĐđŠšŽž]+/g,w2c);window.CK={tr,cyr:()=>cyr};
 const SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','CODE']);
 function conv(root){if(!cyr||!root)return;if(root.nodeType===3){const p=root.parentElement;if(p&&!SKIP.has(p.tagName)&&!p.closest('.nocyr,svg')){const v=tr(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v}return}
 if(root.nodeType!==1||SKIP.has(root.tagName)||root.closest('.nocyr'))return;
