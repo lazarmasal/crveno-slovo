@@ -1,7 +1,6 @@
 name: Napravi APK
 on:
-  push:
-  workflow_dispatch:
+  workflow_dispatch:  # samo ručno; Android se više ne pravi automatski
 permissions:
   contents: write
 jobs:
