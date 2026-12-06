@@ -295,7 +295,6 @@ a.btn{color:var(--ink)}
 .bro .cnt{position:relative;font-family:"Cormorant Garamond",serif;font-size:58px;font-weight:700;line-height:1}
 .bro .cnt small{display:block;font:600 14px "Source Sans 3",sans-serif;color:var(--mute)}
 .bro button.bead:active{transform:scale(.97)}
-.speak{display:inline-flex;align-items:center;gap:8px}
 .cit{margin:12px 18px 0;text-align:left;font-size:15px;border-left:3px solid var(--gold);padding:4px 0 4px 12px}
 .detail .cit{margin:12px 0 0}
 .cit b{color:var(--gold)}
@@ -736,9 +735,9 @@ document.querySelectorAll('#mfil button').forEach(b=>b.onclick=()=>{mk=b.dataset
 document.querySelector('#mlist').innerHTML=MOL.filter(m=>mk==='sve'||m.k===mk).map(m=>`<li><button data-id="${m.id}" aria-current="${m.id===mcur}"><b>${esc(m.n)}</b><span>${MK.find(x=>x[0]===m.k)[1]}</span></button></li>`).join('');
 document.querySelectorAll('#mlist button').forEach(b=>b.onclick=()=>{mcur=b.dataset.id;renderMol();if(innerWidth<860)document.querySelector('#reader').scrollIntoView({block:'start',behavior:'smooth'})});
 const m=MOL.find(x=>x.id===mcur);const r=document.querySelector('#reader');r.style.setProperty('--fz',fz);
-r.innerHTML=`<div class="zz"><button class="btn speak" id="spk" style="margin-right:auto">▶ Čitaj naglas</button><span class="muted" style="font-size:14px">Slova</span><button class="icon" id="fzm" aria-label="Manja slova">A−</button><button class="icon" id="fzp" aria-label="Veća slova">A+</button></div><h3>${esc(m.n)}</h3><div class="when2">${esc(m.w)}</div><div class="txt ${m.k==='obicaj'?'say2':''}">${m.k==='obicaj'?m.t.split('\n').map(L=>{const q=esc(L).replace(/„([^“]+)“/g,'<q>$1</q>');const r=q.match(/^([^:]{2,30}):\s(.*)$/);return r?`<b>${r[1]}:</b> ${r[2]}`:q}).join('\n'):esc(m.t)}</div>${m.k==='obicaj'?'<p class="note">Običaji se razlikuju od kraja do kraja. Ovo su najčešći oblici.</p>':''}`;
+r.innerHTML=`<div class="zz"><span class="muted" style="font-size:14px;margin-left:auto">Slova</span><button class="icon" id="fzm" aria-label="Manja slova">A−</button><button class="icon" id="fzp" aria-label="Veća slova">A+</button></div><h3>${esc(m.n)}</h3><div class="when2">${esc(m.w)}</div><div class="txt ${m.k==='obicaj'?'say2':''}">${m.k==='obicaj'?m.t.split('\n').map(L=>{const q=esc(L).replace(/„([^“]+)“/g,'<q>$1</q>');const r=q.match(/^([^:]{2,30}):\s(.*)$/);return r?`<b>${r[1]}:</b> ${r[2]}`:q}).join('\n'):esc(m.t)}</div>${m.k==='obicaj'?'<p class="note">Običaji se razlikuju od kraja do kraja. Ovo su najčešći oblici.</p>':''}`;
 const setf=v=>{fz=Math.min(1.6,Math.max(.8,v));try{localStorage.setItem('fz',fz)}catch(e){}r.style.setProperty('--fz',fz)};
-document.querySelector('#spk').onclick=()=>speakText(m.n+'. '+m.t.replace(/\(triput\)/g,''),document.querySelector('#spk'));document.querySelector('#fzm').onclick=()=>setf(fz-.1);document.querySelector('#fzp').onclick=()=>setf(fz+.1)}
+document.querySelector('#fzm').onclick=()=>setf(fz-.1);document.querySelector('#fzp').onclick=()=>setf(fz+.1)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-mol]');if(a){mcur=a.dataset.mol;mk='sve';renderMol()}});
 
 const SLAVE=[[1,9,'Sv. Stefan','Stevanjdan'],[1,20,'Sv. Jovan Krstitelj','Jovanjdan'],[1,27,'Sveti Sava','Savindan'],[1,31,'Sv. Atanasije','Tanasijevdan'],[2,14,'Sv. Trifun','Trifundan'],[2,23,'Sv. Haralampije',''],[5,6,'Sv. Georgije','Đurđevdan'],[5,12,'Sv. Vasilije Ostroški',''],[5,22,'Sv. Nikola letnji','Prenos moštiju'],[6,28,'Sv. knez Lazar','Vidovdan'],[7,7,'Rođenje Sv. Jovana','Ivanjdan'],[7,12,'Sv. Petar i Pavle','Petrovdan'],[7,26,'Sv. arhangel Gavrilo','Letnji Aranđelovdan'],[8,2,'Sv. Ilija','Ilindan'],[8,9,'Sv. Pantelejmon',''],[8,28,'Velika Gospojina','Uspenje Bogorodice'],[9,21,'Mala Gospojina','Rođenje Bogorodice'],[10,19,'Sv. Toma','Tomindan'],[10,27,'Sveta Petka','Petkovdan'],[10,31,'Sv. Luka','Lučindan'],[11,8,'Sv. Dimitrije','Mitrovdan'],[11,14,'Sv. Kozma i Damjan','Vračevi'],[11,16,'Sv. Georgije','Đurđic'],[11,21,'Sv. arhangel Mihailo','Aranđelovdan'],[11,24,'Sv. Stefan Dečanski','Mratindan'],[11,26,'Sv. Jovan Zlatousti','Zlatoustov dan'],[12,4,'Vavedenje','Vavedenje Bogorodice'],[12,13,'Sv. Andrej','Andrijevdan'],[12,19,'Sv. Nikola','Nikoljdan']];
@@ -887,13 +886,6 @@ const CIT={'1-7':['Gal 4:4-7','Mt 2:1-12'],'1-14':['Kol 2:8-12','Lk 2:20-21, 40-
 function citFor(t){const o=diff(easter(t.getFullYear()),t);return CIT['e'+o]||CIT[(t.getMonth()+1)+'-'+t.getDate()]}
 function citBox(t){const c=citFor(t);return c?`<div class="cit"><b>Čitanje na liturgiji</b><br>Apostol: ${esc(c[0])} · Jevanđelje: ${esc(c[1])}</div>`:''}
 
-/* ---- naglas ---- */
-function speakText(txt,btn){const S=window.speechSynthesis;if(!S){btn.textContent='Telefon ne podržava čitanje';return}
-if(S.speaking){S.cancel();btn.textContent='▶ Čitaj naglas';return}
-const u=new SpeechSynthesisUtterance(txt);const vs=S.getVoices();const v=vs.find(x=>/^sr/i.test(x.lang))||vs.find(x=>/^(hr|bs)/i.test(x.lang));
-if(v){u.voice=v;u.lang=v.lang}else u.lang='sr-RS';u.rate=.9;u.onend=()=>{btn.textContent='▶ Čitaj naglas'};btn.textContent='■ Zaustavi';
-try{S.speak(u)}catch(e){btn.textContent='Čitanje nije uspelo'}
-if(!v)setTimeout(()=>{if(!S.speaking){btn.textContent='Nema srpskog glasa na telefonu'}},1500)}
 
 /* ---- .ics i štampa ---- */
 let ICY=TODAY.getFullYear()+(TODAY.getMonth()===11?1:0);
