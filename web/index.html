@@ -505,8 +505,6 @@ body{-webkit-tap-highlight-color:transparent}
     <button class="btn" id="hrmore" style="margin-top:8px" hidden>Prikaži još</button>
     <p class="muted" style="font-size:13px;margin:10px 0 0">Spisak: Wikipedija (List of Serbian Orthodox monasteries), uz poznate hramove. Mapa: © OpenStreetMap saradnici, Leaflet.</p></div>
     <p class="muted" style="max-width:64ch;margin-top:16px">Oko 176 manastira i poznatih crkava u Srbiji, Republici Srpskoj, Crnoj Gori i šire. Upiši ime ili mesto ili dodirni „Blizu mene“. Liturgija se po pravilu služi nedeljom i za praznike ujutru; tačno vreme proveri u parohiji ili na sajtu eparhije.</p>
-    <h3 style="margin-top:22px">Opširnije o crkvama našeg kraja</h3>
-    <div class="crk" id="crk"></div>
   </div>
   <div id="vasari" hidden><div class="panel">
     <input id="vasq" type="search" placeholder="Mesto, npr. Kraljevo" autocomplete="off" aria-label="Pretraga vašara po mestu" style="width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:6px 0 8px">
@@ -1184,13 +1182,6 @@ window.__printYear=printYear;window.__ics=buildICS;
 document.querySelector('#prbtn').onclick=()=>{printYear(ICY);try{window.print()}catch(e){}document.querySelector('#icsmsg').textContent='Ako se prozor za štampu ne otvori, štampa radi u instaliranoj aplikaciji ili iz pregledača na računaru.'};
 
 /* ---- crkve ---- */
-const CRK=[['Manastir Dobrun','kod Višegrada, na putu ka Vardištu','Srednjovekovni manastir iz 14. veka u klisuri reke Rzav, najbliži našem kraju.','Manastir Dobrun'],
-['Crkva Sv. cara Lazara i kosovskih mučenika','Andrićgrad, Višegrad','Crkva u Andrićgradu, na ušću Rzava u Drinu, blizu mosta.','Andrićgrad crkva Višegrad'],
-['Crkva Sv. Save u Drvengradu','Mokra Gora','Drvena crkva na Mećavniku, preko puta Vardišta.','Drvengrad crkva Svetog Save'],
-['Crkva Sv. Đorđa u Užicu','Užice, centar','Glavni hram u Užicu, u samom centru grada.','Crkva Svetog Đorđa Užice'],
-['Manastir Rača','kod Bajine Bašte','Na Drini, ispod Tare. Zadužbina kralja Dragutina, poznata po prepisivačkoj školi.','Manastir Rača Bajina Bašta'],
-['Manastir Mileševa','kod Prijepolja','Zadužbina kralja Vladislava, sa čuvenom freskom Beli anđeo. Tu su nekad počivale mošti Sv. Save.','Manastir Mileševa']];
-function renderCrk(){document.querySelector('#crk').innerHTML=CRK.map(([n,w,t,q])=>`<div class="panel"><b>${esc(n)}</b><span class="w">${esc(w)}</span><p>${esc(t)}</p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}">Otvori na mapi</a></div>`).join('')}
 
 /* views */
 function renderToday(){const t=TODAY,f=feasts(t),r=f.length?f[0].r:0,fs=fastOn(t),l=fs?fs.l:'mrsno';
@@ -1399,7 +1390,7 @@ function mapShow(){document.querySelectorAll('#mtog button').forEach(b=>b.setAtt
 const w=document.querySelector(mTab==='crk'?'#hrmapw':'#vasmapw');if(w.hidden&&!w.dataset.auto){w.dataset.auto=1;document.querySelector(mTab==='crk'?'#hrmapbtn':'#vasmapbtn').click()}
 const m=mTab==='crk'?hrMap:vasMap;if(m)setTimeout(()=>m.invalidateSize(),50)}
 document.querySelectorAll('#mtog button').forEach(b=>b.onclick=()=>{mTab=b.dataset.m;try{localStorage.setItem('mtab',mTab)}catch(e){}mapShow()});
-renderToday();renderFastCount();renderCal();renderPost();renderRecs();renderSlave();renderRod();renderRem();renderMol();renderICS();renderCrk();renderZm();renderYov();renderVas();renderHr();
+renderToday();renderFastCount();renderCal();renderPost();renderRecs();renderSlave();renderRod();renderRem();renderMol();renderICS();renderZm();renderYov();renderVas();renderHr();
 addEventListener('hashchange',route);route();
 }
 </script>
