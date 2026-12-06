@@ -10,6 +10,9 @@ import android.content.pm.PackageManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -36,6 +39,21 @@ public class MainActivity extends Activity {
                 if ("file".equals(u.getScheme())) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { } // mape, mejl i spoljni linkovi
                 return true;
+            }
+
+            // OpenStreetMap traži da se aplikacija predstavi (User-Agent), pa pločice mape preuzimamo sami
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (!"tile.openstreetmap.org".equals(u.getHost())) return null;
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL(u.toString()).openConnection();
+                    c.setRequestProperty("User-Agent", "CrkveniKalendar/1.0 (Android; github.com/lazarmasal/crveno-slovo)");
+                    c.setRequestProperty("Referer", "https://lazarmasal.github.io/crveno-slovo/");
+                    c.setConnectTimeout(15000); c.setReadTimeout(15000);
+                    if (c.getResponseCode() != 200) return null;
+                    return new WebResourceResponse("image/png", null, c.getInputStream());
+                } catch (Exception e) { return null; }
             }
         });
         s.setGeolocationEnabled(true); // samo za "Blizu mene" kod vašara, na dodir
